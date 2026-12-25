@@ -7,8 +7,9 @@ export const site={
  nav:[['how','How it works'],['film','Demo'],['bench','Benchmark'],['open','Integrations'],['founder','Founder']],
  partners:'Discuss a pilot',cta:'Discuss a pilot',watch:'Watch the demo',
  label:'The context layer for chip verification',
- heading:['From failing tests','to','likely causes.'],
- sub:'Failing test in, likely cause out, with the spec, waveform and RTL line to prove it. Built to run on your machines. Says “unconfirmed” instead of guessing.',
+ // The opening matches the launch video, except that it says the bug "likely" is there.
+ heading:['Chip teams lose days','chasing','one failing test.'],
+ sub:'Point Dielore at it, and it shows you where the bug likely is, with the spec, waveform and RTL line to check. Built to run on your machines. When it isn’t sure, it’s built to say “unconfirmed”. It can still be wrong.',
  proof:{label:'Open-source Ibex CPU · bugs planted by us',items:[['8','planted bugs'],['33','failed test runs'],['10','groups']],text:'No group mixed two bugs, but failures from the same bug were sometimes split.',link:'See what this shows'},
  scroll:'Follow the investigation',assemble:'Close chip layers',explode:'Explore chip layers',toggle:'Explore chip layers',
  die:'Illustrative semiconductor package with a silicon die, metal routing and ceramic substrate.',
@@ -19,11 +20,11 @@ export const site={
  ],layers:['Silicon die','Metal routing','Substrate'],back:'Back to overview',
  brand:['Every failure leaves','knowledge.'],filmTitle:'Dielore in 45 seconds',captions:'English',fallback:'Open the video',github:'GitHub',linkedin:'LinkedIn',
  issueUrl:'https://github.com/lowRISC/ibex/issues/2617',linkedinUrl:'https://www.linkedin.com/company/dielore/',
- chapters:'Explore the investigation',jump:'Next chapter',previous:'Previous chapter',skipStory:'Skip the animation',start:'Overview',
+ chapters:'Explore the investigation',jump:'Next chapter',previous:'Previous chapter',skipStory:'Skip the animation',start:'Overview',next:'Next',turn:'Drag to turn',intro:{tag:'Start here',title:'This is a chip.',em:'Look inside.',copy:'Drag it sideways to turn it. Tap it to open the layers. Then press Next, or swipe this text.'},
  synthetic:'Recorded run · bug planted by us',recorded:'Recorded UART run',example:'Recorded Ibex runs',ctaTitle:'Pilot with us.',see:'Explore the evidence',
  steps:[
  {tag:'The morning after',title:'The regression',em:'is done.',copy:'Before a chip is made, engineers test it in simulation. When tests fail, someone has to find out why.',caption:'Wafer · visual metaphor',short:'Context'},
- {tag:'Recorded runs · bugs planted by us',title:'33 test runs',em:'failed.',copy:'That’s not 33 separate problems. It’s 8 bugs, one in each build.',caption:'33 failing simulations',short:'Read'},
+ {tag:'Recorded runs · bugs planted by us',title:'33 test runs',em:'failed.',copy:'We ran 15 tests on each of 8 builds. That’s not 33 separate problems. It’s 8 bugs, one in each build.',caption:'33 failing simulations',short:'Read'},
  {tag:'Same runs, grouped by Dielore',title:'33 failures.',em:'10 groups.',copy:'No group mixed two bugs. Honestly, it’s not perfect: 8 bugs became 10 groups, so some got split.',caption:'Groups by likely cause',short:'Group'},
  {tag:'One recorded UART run',title:'Where did it',em:'go wrong?',copy:'At time 145, the failing run ticks and the passing run doesn’t. Start there.',caption:'UART · transmitter · loopback',short:'Trace'},
  {tag:'Same UART run',title:'A line you',em:'can check.',copy:'Dielore points to this line, and its second check agrees. We planted this bug too, so we know the line is right.',caption:'UART · suspected cause',short:'Inspect'}

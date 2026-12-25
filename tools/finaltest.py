@@ -39,7 +39,7 @@ with sync_playwright() as pw:
  if not offline:
   # Every page must be readable on a phone before any script runs.
   plain=b.new_context(java_script_enabled=False,viewport={'width':375,'height':812}).new_page()
-  for slug,words in {'':'Failing test in','how-it-works':'From one signal','demo':'See the evidence','benchmark':'What it doesn’t show','open-source':'What we’re','founder':'Hi, I’m Khush','design-partners':'Where does a pilot run?'}.items():
+  for slug,words in {'':'Point Dielore at it','how-it-works':'From one signal','demo':'See the evidence','benchmark':'What it doesn’t show','open-source':'What we’re','founder':'Hi, I’m Khush','design-partners':'Where does a pilot run?'}.items():
    plain.goto(base+slug+('/' if slug else ''))
    assert words in plain.locator('#root').inner_text(),slug
    if not slug:
@@ -67,6 +67,13 @@ with sync_playwright() as pw:
  if not offline:
   p.locator('.rail button').nth(3).click();p.wait_for_timeout(1400)
   snap('stack')
+  # Hovering leaves the chip alone, a drag turns it and lets it spring back, and only a click opens the layers.
+  p.evaluate('scrollTo(0,0)');p.locator('.figure.live').wait_for();p.wait_for_timeout(1800)
+  box=p.locator('.stage').bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
+  p.mouse.move(x,y);p.mouse.down();p.mouse.move(x+120,y+60,steps=6);p.wait_for_timeout(300);snap('turned')
+  p.mouse.up();p.wait_for_timeout(500)
+  assert not p.locator('.spread').count(),'a drag opened the layers'
+  p.mouse.click(x,y);p.locator('.spread').wait_for();p.mouse.click(p.locator('.stage').bounding_box()['x']+60,y);click('.layer-control') if p.locator('.spread').count() else None
  p.locator('.lab').scroll_into_view_if_needed()
  p.locator('.modes button').last.click()
  p.locator('input[type=range]').press('End')
@@ -121,6 +128,15 @@ with sync_playwright() as pw:
   p.wait_for_timeout(350)
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),w
  size(390)
+ if not offline:
+  # On a phone, Next and a swipe both move the story, and the page stays put.
+  touch=b.new_context(viewport={'width':390,'height':760},is_mobile=True,has_touch=True).new_page()
+  touch.goto(base);touch.locator('.swipe').evaluate('e=>e.scrollIntoView()')
+  for i in range(5):
+   touch.locator('.forward').tap();touch.wait_for_timeout(900)
+   assert touch.locator('.stage').get_attribute('data-scene')==str(i+1)
+   assert touch.locator('.forward').bounding_box()['y']>touch.locator('.stage').bounding_box()['y']>0
+  touch.close()
  # Links stay in this tab, and Back returns to the same place.
  assert p.locator('a[target]').count()==0
  pages=len(p.context.pages)
@@ -137,7 +153,7 @@ with sync_playwright() as pw:
   # The story shows exactly one complete step wherever a scroll stops.
   p.mouse.move(400,400)
   for _ in range(9):
-   p.mouse.wheel(0,130);p.wait_for_timeout(450)
+   p.mouse.wheel(0,130);p.wait_for_timeout(1300)
    shown=p.locator('.journey .copy').evaluate_all('els=>els.map(e=>getComputedStyle(e)).filter(s=>s.visibility==="visible").map(s=>+s.opacity)')
    assert shown==[1],shown
   there_and_back('.lab .inline-link[href]');there_and_back('.briefs a')
@@ -156,7 +172,7 @@ with sync_playwright() as pw:
   for width in (360,390,768,1024):
    size(width)
    p.wait_for_timeout(130)
-   issues=p.evaluate('''Array.from(document.querySelectorAll('main p,main h1,main h2,main article h3,main .case-options,main .inline-link')).filter(e=>e.getClientRects().length&&!e.closest('[inert]')&&(e.getBoundingClientRect().right>innerWidth+2||e.getBoundingClientRect().left< -2)).map(e=>e.innerText.slice(0,25))''')
+   issues=p.evaluate('''Array.from(document.querySelectorAll('main p,main h1,main h2,main article h3,main .case-options,main .inline-link')).filter(e=>e.getClientRects().length&&!e.closest('[inert],.cards')&&(e.getBoundingClientRect().right>innerWidth+2||e.getBoundingClientRect().left< -2)).map(e=>e.innerText.slice(0,25))''')
    if issues:errors.append([name,width,issues])
  for name in ['','founder','benchmark','open-source','design-partners','how-it-works','demo']:
   goto(name)

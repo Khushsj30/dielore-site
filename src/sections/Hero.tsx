@@ -1,48 +1,90 @@
-import {tab} from '../components/Links'
-import {useEffect,useRef,useState,type CSSProperties,type RefObject} from 'react'
+import {Component,Suspense,lazy,useCallback,useEffect,useRef,useState,type MouseEvent,type PointerEvent,type ReactNode} from 'react'
 import {ArrowDown,ArrowRight,ArrowLeft,Play,Layers,Minus,Plus} from 'lucide-react'
 import {Label} from '../components/ui'
-import {site,href,review} from '../content/site'
+import {site,review} from '../content/site'
 import {useMedia,useReducedMotion} from '../lib/useReducedMotion'
 import {useScrollProgress} from '../lib/useScrollProgress'
-import {useChip} from '../lib/useChip'
+import {quality,type Quality,type Rig} from '../lib/quality'
 import {asset} from '../lib/assets'
+const Scene=lazy(()=>import('../three/Scene'))
+class Guard extends Component<{children:ReactNode;failed:()=>void}>{
+ state={error:false}
+ static getDerivedStateFromError(){return {error:true}}
+ componentDidCatch(){this.props.failed()}
+ render(){return this.state.error?null:this.props.children}
+}
+// Phones, tablets and short windows get the swipe story instead of the long scroll.
+const COMPACT='(max-width:800px), (max-height:560px), (hover:none) and (pointer:coarse)'
 const parts=['substrate','routing','silicon']
 export function Reading(){return <div className="reading">
  <code>{site.signal}</code><div><span>{site.pass} <strong>0</strong></span><span>{site.fail} <strong>1</strong></span></div>
 </div>}
 export function RTL(){return <div className="rtl"><code>{site.file}</code><pre>{site.prefix}{'\n'}  {'{'}<mark>{site.value}</mark>{site.suffix}</pre></div>}
-function Still({index}:{index:number}){
- return <img className="still" width="685" height="587" alt="" draggable={false} loading="lazy" src={asset('posters/chapter-'+index+'.webp')}/>
+// The 3D chip loads once the page itself has finished, so the first screen stays fast. Until then, stills of the same model show.
+function useTier(touch:boolean){
+ const [tier,choose]=useState<Quality|null>(null)
+ useEffect(()=>{
+  let id=0
+  const start=()=>{id=window.setTimeout(()=>choose(quality(touch)),330)}
+  if(document.readyState==='complete')start()
+  else window.addEventListener('load',start,{once:true})
+  return()=>{clearTimeout(id);window.removeEventListener('load',start)}
+ },[touch])
+ return tier
 }
-function Illustration({index=0,track,film,onScene}:{index?:number;track:RefObject<HTMLElement|null>;film:'wide'|'phone'|null;onScene?:(i:number)=>void}){
- const canvas=useRef<HTMLCanvasElement>(null)
- useChip(track,canvas,film,onScene)
+function Illustration({state,index}:{state:Rig;index:number}){
+ const tier=useTier(state.touch)
  const [layer,selectLayer]=useState(0),[spread,toggle]=useState(false)
- const [ready,load]=useState(false)
+ const [live,show]=useState(false),[unavailable,disable]=useState(false)
+ const ready=useCallback(()=>show(true),[])
+ const failed=useCallback(()=>{show(false);disable(true)},[])
+ const stage=useRef<HTMLDivElement>(null),drag=useRef({id:-1,x:0,y:0,far:false})
  const first=index===0
  useEffect(()=>{if(!first)toggle(false)},[first])
- // Fetch the later pictures once the first screen is done, so none of them pops in while scrolling.
+ useEffect(()=>{state.spread=Number(spread&&first);state.frame()},[spread,first,state])
  useEffect(()=>{
-  if(!film)return
-  const start=()=>load(true)
-  if(document.readyState==='complete'){start();return}
-  window.addEventListener('load',start)
-  return()=>window.removeEventListener('load',start)
- },[film])
+  const watch=new IntersectionObserver(([entry])=>{state.visible=entry.isIntersecting;state.frame()})
+  watch.observe(stage.current!)
+  return()=>{watch.disconnect();state.visible=false}
+ },[state])
  function explore(){if(!spread)selectLayer(0);toggle(!spread)}
- return <figure className={'figure '+(spread&&first?'spread ':'')+(first?'':'chapter-figure')} data-selected={layer}>
- <div className="stage" data-scene={index}>
+ // A press that moves turns the chip. A press that stays put is a click, and opens or closes the layers.
+ function down(e:PointerEvent<HTMLDivElement>){
+  if(e.button||drag.current.id>=0)return
+  drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,far:false}
+ }
+ function move(e:PointerEvent<HTMLDivElement>){
+  const d=drag.current
+  if(d.id!==e.pointerId||!live)return
+  if(!d.far){
+   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return
+   d.far=state.held=true;e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.dataset.held=''
+  }
+  state.turnX+=e.clientX-d.x;state.turnY+=e.clientY-d.y
+  d.x=e.clientX;d.y=e.clientY
+  state.frame()
+ }
+ function up(e:PointerEvent<HTMLDivElement>){
+  if(drag.current.id!==e.pointerId)return
+  drag.current.id=-1;state.held=false
+  delete e.currentTarget.dataset.held
+  state.frame()
+ }
+ function click(e:MouseEvent){if(drag.current.far&&e.detail){drag.current.far=false;e.stopPropagation();e.preventDefault()}}
+ return <figure className={'figure '+(spread&&first?'spread ':'')+(live?'live ':'')+(first?'':'chapter-figure')} data-selected={layer}>
+ <div className="stage" data-scene={index} ref={stage} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={click}>
   <div className="poster-layer" aria-hidden="true">
-  <picture className="ground" data-on={first||undefined}>
+  <picture className="ground">
    <source media="(max-width:800px)" srcSet={asset('posters/shadow-sm.webp')}/>
    <img className="shadow" src={asset('posters/shadow.webp')} alt="" width="1470" height="1260" draggable={false}/></picture>
   <span className="drift" data-on={first||undefined}>{parts.map(part=><picture key={part}>
    <source media="(max-width:800px)" srcSet={asset('posters/'+part+'-sm.webp')}/>
    <img className={part} decoding="sync" fetchPriority={part==='substrate'?'high':'auto'} src={asset('posters/'+part+'.webp')} alt="" width="1470" height="1260" draggable={false}/></picture>)}</span>
-  {(ready||!first)&&site.steps.map((step,i)=><img key={step.short} className="still" data-on={index===i+1||undefined} alt="" draggable={false} src={asset('posters/chapter-'+(i+1)+'.webp')}/>)}
-  <canvas ref={canvas} className="chip"/>
+  {(tier&&!live||!first&&!live)&&site.steps.map((step,i)=><img key={step.short} className="still" data-on={index===i+1||undefined} alt="" draggable={false} src={asset('posters/chapter-'+(i+1)+'.webp')}/>)}
   </div>
+  {tier&&tier!=='low'&&!unavailable&&<div className="viewport" aria-hidden="true">
+   <Guard failed={failed}><Suspense fallback={null}><Scene state={state} quality={tier} ready={ready} failed={failed}/></Suspense></Guard>
+  </div>}
   {first&&<><button className="touch" type="button" aria-label={site.toggle} aria-describedby="die-label" aria-pressed={spread} onClick={explore}/>
   <span id="die-label" className="sr-only">{site.die}</span>
   <span className="leader" aria-hidden="true"><span/><Label>{site.layers[0]}</Label></span></>}
@@ -55,23 +97,42 @@ function Illustration({index=0,track,film,onScene}:{index?:number;track:RefObjec
  <div className="layer-note" aria-live="polite" aria-atomic="true">
  <strong>{site.layers[layer]}</strong><p key={layer}>{site.layerNotes[layer]}</p>
  </div></div>}
- <figcaption>{first?<button className="layer-control" aria-pressed={spread} onClick={explore}><Layers/><Label>{spread?site.assemble:site.explode}</Label>{spread?<Minus/>:<Plus/>}</button>:<Label>{site.steps[index-1].caption}</Label>}</figcaption>
+ <figcaption>{first?<>{live&&!spread&&<span className="hint">{site.turn}</span>}<button className="layer-control" aria-pressed={spread} onClick={explore}><Layers/><Label>{spread?site.assemble:site.explode}</Label>{spread?<Minus/>:<Plus/>}</button></>:<Label>{site.steps[index-1].caption}</Label>}</figcaption>
  </figure>
 }
-// On phones the chip stays on screen for a short stretch and moves through the same five scenes.
-function PhoneChip({film}:{film:'phone'|null}){
- const track=useRef<HTMLDivElement>(null),[scene,setScene]=useState(0)
- const step=site.steps[scene-1]
- return <div className="chip-run" ref={track}><div className="chip-hold">
-  <Illustration index={scene} track={track} film={film} onScene={setScene}/>
-  <div className="chip-line">{step&&<div key={scene}><Label>{step.tag}</Label><strong>{step.title} {step.em}</strong><p>{step.copy}</p></div>}</div>
- </div></div>
+function Step({item,i}:{item:(typeof site.steps)[number];i:number}){
+ return <><div className="kicker"><i/><Label>{item.tag}</Label></div>
+ <h2>{item.title}<br/><em>{item.em}</em></h2>
+ <p>{item.copy}</p>
+ {i===3&&<Reading/>}{i===4&&<RTL/>}</>
+}
+// Phones and tablets: the chip stays put, and swiping the cards below it moves it through the same five scenes.
+function Swipe({state}:{state:Rig}){
+ const track=useRef<HTMLDivElement>(null),[index,setIndex]=useState(0)
+ const last=site.steps.length
+ function sync(){
+  const el=track.current!,p=Math.min(1,Math.max(0,el.scrollLeft/(el.scrollWidth-el.clientWidth||1)))
+  state.goal=p;state.frame();setIndex(Math.round(p*last))
+ }
+ const go=(i:number)=>track.current!.scrollTo({left:i*track.current!.clientWidth})
+ return <div className="swipe">
+  <Illustration state={state} index={index}/>
+  <div className="pager">
+   <button aria-label={site.previous} disabled={!index} onClick={()=>go(index-1)}><ArrowLeft/></button>
+   <div className="dots" aria-hidden="true">{[site.intro,...site.steps].map((item,i)=><i key={item.tag} data-on={i===index||undefined}/>)}</div>
+   <button className="forward" aria-label={index===last?site.reset:site.jump} onClick={()=>go(index===last?0:index+1)}>{index===last?site.reset:site.next}<ArrowRight/></button>
+  </div>
+  <div className="cards" ref={track} onScroll={sync} role="group" aria-label={site.chapters} tabIndex={0}>
+   <article className="card-step"><div className="kicker"><i/><Label>{site.intro.tag}</Label></div><h2>{site.intro.title}<br/><em>{site.intro.em}</em></h2><p>{site.intro.copy}</p></article>
+   {site.steps.map((item,i)=><article className="card-step" key={item.tag}><Step item={item} i={i}/></article>)}
+  </div>
+ </div>
 }
 export function Hero({watch}:{watch:()=>void}){
  const root=useRef<HTMLElement>(null)
- const compact=useMedia('(max-width:800px), (max-height:560px)'),reduced=useReducedMotion()
+ const compact=useMedia(COMPACT),reduced=useReducedMotion()
  const simple=compact||reduced
- const {index,go}=useScrollProgress(root,simple)
+ const {index,state,go}=useScrollProgress(root,simple)
  const chapters=[site.start,...site.steps.map(item=>item.short)]
  useEffect(()=>{
   const top=()=>go(0)
@@ -92,18 +153,12 @@ export function Hero({watch}:{watch:()=>void}){
     </div>
     <small className="stage-note">{review.runs}</small>
    </div>
-   {simple&&<PhoneChip film={compact&&!reduced?'phone':null}/>}
-   {site.steps.map((item,i)=>simple&&[0,1,3,4].includes(i)?null:<article className="copy chapter" data-step="" data-on={index===i+1||undefined} key={item.tag} inert={!simple&&index!==i+1}>
-    <div className="kicker"><i/><Label>{item.tag}</Label></div>
-    <h2>{item.title}<br/><em>{item.em}</em></h2>
-    <p>{item.copy}</p>
-    {i===3&&<Reading/>}{i===4&&<><RTL/></>}
-    {simple&&<figure><Still index={i+1}/><figcaption><Label>{item.caption}</Label></figcaption></figure>}
-   </article>)}
+   {simple&&<Swipe state={state}/>}
+   {!simple&&site.steps.map((item,i)=><article className="copy chapter" data-step="" data-on={index===i+1||undefined} key={item.tag} inert={index!==i+1}><Step item={item} i={i}/></article>)}
   </div>
-  {!simple&&<Illustration index={index} track={root} film="wide"/>}
+  {!simple&&<Illustration state={state} index={index}/>}
  </div>
- {!simple&&<div className="baseline" style={{'--progress':index/5} as CSSProperties}>
+ {!simple&&<div className="baseline">
   <button className="next" onClick={()=>index===5?document.getElementById('after-journey')?.scrollIntoView():go(index+1)}><ArrowDown/><Label>{index?site.jump:site.scroll}</Label></button>
   <div className="rail" role="group" aria-label={site.chapters}>
    {chapters.map((word,i)=><button key={word} aria-label={word} aria-current={i===index?'step':undefined} onClick={()=>go(i)}><Label>{String(i+1).padStart(2,'0')}</Label>{i===index&&<Label>{word}</Label>}</button>)}

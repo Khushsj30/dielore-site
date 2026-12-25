@@ -1,33 +1,34 @@
 /* The build writes both home layouts into the page. This picks the one the app will use, so nothing jumps when it starts. */
 .static-wide{display:none}
 @media(min-width:801px) and (min-height:561px) and (prefers-reduced-motion:no-preference){.static-wide{display:block}.static-phone{display:none}}
-/* One step at a time: the old one leaves quickly, then the new one comes in. */
-.cinematic .copy{opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s}
-.cinematic .copy[data-on]{opacity:1;visibility:visible;transition:opacity .22s .1s,visibility 0s .1s}
-.cinematic .drift,.cinematic .still{opacity:0;transition:opacity .25s}
-.cinematic .drift[data-on],.cinematic .still[data-on]{opacity:1}
+@media(hover:none) and (pointer:coarse){.static-wide{display:none}.static-phone{display:block}}
+#promise{font-size:min(4.3vw,82px)}
+@media(max-width:1000px){#promise{font-size:clamp(32px,9.2vw,62px)}}
+/* Before the scroll animation starts, only the step for this scroll position shows. */
+.cinematic .copy{opacity:0;visibility:hidden}
+.cinematic .copy[data-on]{opacity:1;visibility:visible}
 
 .numbers{display:flex;gap:clamp(18px,2.2vw,40px)}
 .numbers>div{display:flex;flex-direction:column-reverse;gap:2px}
-.numbers dt{font-size:14px;color:var(--secondary)}
-.numbers dd{font-size:clamp(30px,2.5vw,46px);line-height:1;font-weight:550;letter-spacing:-.05em}
+.numbers dt{font-size:var(--t2);color:var(--secondary)}
+.numbers dd{font-size:var(--t5);line-height:1;font-weight:550;letter-spacing:-.05em}
 .proof{margin-top:24px;padding-top:16px;border-top:1px solid #bcb9af;max-width:510px}
 .proof .label{color:#56554f}
 .proof .numbers{margin-top:12px}
-.proof small{display:block;margin-top:12px;font-size:14px;line-height:1.5;color:var(--secondary)}
+.proof small{display:block;margin-top:12px;font-size:var(--t2);line-height:1.5;color:var(--secondary)}
 .proof a{color:var(--ink);font-weight:550;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .stage-note{line-height:1.5}
 .stage-note strong{font-weight:550;color:var(--ink)}
 .actions .action svg{width:14px;height:14px}
 .cinematic .hero .copy:first-of-type p{margin-top:22px}
 
-.question{font-size:clamp(36px,3.7vw,70px)!important}
+.question{font-size:var(--t6)!important}
 .observed{display:grid;grid-template-columns:1fr 1.2fr;gap:6vw;margin-top:clamp(32px,4vw,64px);padding:clamp(22px,3vw,52px);background:#fffdf8;border:1px solid var(--line);border-radius:var(--radius)}
 .observed .numbers{margin:22px 0}
-.observed .numbers dd{font-size:clamp(40px,4.4vw,78px)}
+.observed .numbers dd{font-size:var(--t6)}
 .observed>dl,.findings,.horizon{display:grid;gap:18px}
-.observed>dl dt,.findings dt,.horizon dt{font-weight:600;font-size:17px}
-.observed>dl dd,.findings dd,.horizon dd{margin-top:5px;font-size:clamp(16px,1.1vw,19px);line-height:1.55;color:var(--secondary)}
+.observed>dl dt,.findings dt,.horizon dt{font-weight:600;font-size:var(--t3)}
+.observed>dl dd,.findings dd,.horizon dd{margin-top:5px;font-size:var(--t4);line-height:1.55;color:var(--secondary)}
 .separate{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:22px;padding-block:20px;border-block:1px solid var(--line)}
 .separate p{margin-top:8px}
 .separate .inline-link{flex:none}
@@ -35,15 +36,15 @@
 .bench .planned .pending{margin-top:18px}
 
 .lab .section{align-items:start}
-.lab h2{font-size:clamp(38px,3.9vw,72px)}
+.lab h2{font-size:var(--t6)}
 .findings{margin:28px 0 14px}
 .lab .findings>div{border-top:1px solid #4a4f5b;padding-top:14px}
 .lab .findings dd{color:#cfd1d6}
 .lab .clue{margin:0}
-.lab .section .clue-note{margin:10px 0 12px;color:#cfd1d6;font-size:16px}
+.lab .section .clue-note{margin:10px 0 12px;color:#cfd1d6;font-size:var(--t3)}
 .inputs{margin-top:26px}
 .inputs ul,.where ul{display:grid;gap:9px;margin-top:12px;line-height:1.5}
-.inputs li,.where li{position:relative;padding-left:20px;font-size:16px;color:var(--secondary)}
+.inputs li,.where li{position:relative;padding-left:20px;font-size:var(--t3);color:var(--secondary)}
 .inputs li:before,.where li:before{content:'';position:absolute;left:0;top:.65em;width:7px;height:1px;background:var(--copper)}
 .lab .inputs{grid-column:1/-1;margin-top:0;border-top:1px solid #4a4f5b;padding-top:20px}
 .lab .inputs ul{grid-template-columns:repeat(4,auto);gap:12px 32px}
@@ -53,22 +54,22 @@
 .horizon{margin-top:26px;grid-template-columns:1fr 1fr;gap:28px}
 .horizon>div{border-top:1px solid #bcb9af;padding-top:14px}
 .where{margin-top:30px;padding:clamp(20px,2vw,32px);background:#ece8de;border-radius:var(--radius)}
-.pilot .where h2{margin:0;font-size:clamp(25px,1.9vw,34px);letter-spacing:-.045em;line-height:1.15}
-.pilot .where p{margin-top:16px;color:var(--ink);font-size:16px}
+.pilot .where h2{margin:0;font-size:var(--t5);letter-spacing:-.045em;line-height:1.15}
+.pilot .where p{margin-top:16px;color:var(--ink);font-size:var(--t3)}
 
 @media(min-width:801px) and (max-height:870px){
  .cinematic .hero .copy:first-child .kicker{margin-bottom:14px}
- .cinematic .copy:first-child h1{font-size:min(5vw,9.4vh)}
- .cinematic .copy:first-child p{margin-top:14px;font-size:16px}
+ .cinematic .copy:first-child #promise{font-size:min(4.3vw,9.4vh)}
+ .cinematic .copy:first-child p{margin-top:14px;font-size:var(--t3)}
  .cinematic .copy:first-child .actions{margin-top:16px}
  .cinematic .stage-note{margin-top:10px}
  .cinematic .proof{margin-top:12px;padding-top:10px}
  .cinematic .proof .numbers,.cinematic .proof small{margin-top:7px}
- .cinematic .proof .numbers dd{font-size:26px}
+ .cinematic .proof .numbers dd{font-size:var(--t5)}
 }
 @media(min-width:801px) and (max-height:670px){
  .cinematic .proof .label{display:none}
- .cinematic .copy:first-child h1{font-size:min(4.4vw,8vh)}
+ .cinematic .copy:first-child #promise{font-size:min(4.3vw,8vh)}
  .cinematic .copy:first-child .kicker{margin-bottom:8px}
  .cinematic .copy:first-child .actions{margin-top:10px}
  .cinematic .actions .action{min-height:44px;padding-block:8px}
@@ -81,18 +82,16 @@
  .copy{padding-top:28px}
  .kicker{margin-bottom:16px}
  .hero-pilot{display:none}
- .numbers dd{font-size:32px}
- .simple .figure:not(.spread){aspect-ratio:1.45;margin-top:18px}
- .simple .figure:not(.spread) .stage{width:70%;top:45%}
+ .numbers dd{font-size:var(--t5)}
  .simple .figure:not(.spread) .leader{display:none}
 }
 @media(max-width:740px){
  .separate{align-items:flex-start;flex-direction:column;gap:6px}
- .question{font-size:clamp(33px,9.4vw,46px)!important}
+ .question{font-size:var(--t6)!important}
 }
 @media(max-width:520px){
- .label,.kicker .label,.case-body>.label,.layer-control .label{font-size:11px;letter-spacing:.03em}
- .actions .action{font-size:15px;padding-inline:18px}
+ .label,.kicker .label,.case-body>.label,.layer-control .label{font-size:var(--t1);letter-spacing:.03em}
+ .actions .action{font-size:var(--t3);padding-inline:18px}
 }
 /* Shared rows keep the scoring rows level when one question wraps, and when one card is open. */
 @media(min-width:741px){
@@ -101,53 +100,79 @@
  .bench .triptych>article>div{grid-row:4}
  .bench .triptych>article>details{grid-row:5}
 }
-.simple .chapter .still{height:auto}
 
-/* The moving chip. It covers the still pictures only once its frames are ready. */
-.chip{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
-.drift,.still{transition:opacity .16s}
-.simple .drift,.simple .chip-hold .still{opacity:0}
-.simple .drift[data-on],.simple .chip-hold .still[data-on]{opacity:1}
-.stage[data-chip] .chip{opacity:1}
-.stage[data-chip] :is(.drift,.still,.ground){opacity:0!important}
-.stage[data-film] :is(.drift,.still){transition:none;opacity:0}
-.stage[data-film]:not([data-chip]) .drift{opacity:1!important}
-.simple .chip-hold .stage[data-film] .still{opacity:0}
-.ground{opacity:0;transition:opacity .35s}
-.ground[data-on]{opacity:1}
-.chip-line{display:none}
-@media(prefers-reduced-motion:no-preference){
- .drift{animation:none}
- .poster-layer{animation:float 8s ease-in-out infinite}
+/* The chip. Stills of the 3D model show first; the live model covers them once it is ready. */
+.poster-layer :is(.drift,.still){opacity:0;transition:opacity .25s}
+.poster-layer [data-on]{opacity:1}
+.viewport{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}
+.live .viewport{opacity:1}
+.live .poster-layer .drift{opacity:0;transition:opacity .15s .25s}
+.stage .ground{opacity:.1;transition:opacity .5s}
+.stage[data-scene="0"] .ground{opacity:1}
+.live .stage[data-scene="1"] .ground{opacity:.2}
+.stage[data-held] .ground{opacity:.25}
+.poster-layer .still[data-on]{background:var(--paper)}
+.stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.touch{-webkit-tap-highlight-color:transparent;cursor:pointer}
+.live .stage,.live .touch{cursor:grab}
+.stage[data-held],.stage[data-held] .touch{cursor:grabbing}
+.figure figcaption{display:flex;align-items:center;gap:18px;font-size:var(--t1);color:var(--secondary)}
+.leader{transition:opacity .3s}
+.stage[data-held] .leader{opacity:0}
+
+/* Phones and tablets: one screen with the chip, cards to swipe, and buttons for the same thing. */
+.swipe{display:flex;flex-direction:column;min-width:0;scroll-margin-top:var(--nav)}
+.cards{margin-inline:-6px;display:flex;align-items:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;outline-offset:4px}
+.cards::-webkit-scrollbar{display:none}
+.card-step{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding-inline:6px;overflow:hidden}
+.card-step .kicker{margin-bottom:12px}
+.card-step h2{font-size:var(--t6);line-height:1.06}
+.card-step p{margin-top:12px;font-size:var(--t4);line-height:1.5;color:var(--secondary);max-width:30em}
+.card-step :is(.reading,.rtl){margin-top:14px;padding-block:12px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-block:14px 20px}
+.pager button{display:flex;align-items:center;justify-content:center;gap:10px;min-width:48px;min-height:48px;border:1px solid var(--line);border-radius:var(--radius);font-size:var(--t3);font-weight:550}
+.pager button:disabled{opacity:.4}
+.pager .forward{min-width:128px;padding-inline:18px;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pager svg{width:18px;height:18px}
+.dots{display:flex;gap:8px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#c3bfb3;transition:background .2s,transform .2s}
+.dots i[data-on]{background:var(--copper);transform:scale(1.3)}
+@media(prefers-reduced-motion:no-preference){.cards{scroll-behavior:smooth}}
+@media(max-width:800px){
+ .simple .swipe .figure:not(.spread){width:min(100%,440px);aspect-ratio:1.24;margin-top:18px}
+ .simple .swipe .figure:not(.spread) .stage{width:100%;top:46%}
 }
-@media(max-width:800px) and (min-height:561px) and (prefers-reduced-motion:no-preference){
- .chip-run{height:380svh}
- .chip-hold{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:var(--nav)}
- .chip-hold .figure:not(.spread){aspect-ratio:1.12;margin-top:0;flex:none}
- .chip-hold .figure:not(.spread) .stage{width:100%;top:46%}
- .chip-hold .chapter-figure figcaption{display:none}
- .chip-line{display:block;min-height:112px;width:100%;margin-top:14px;text-align:center}
- .chip-line strong{display:block;margin-top:10px;font-size:clamp(26px,7.4vw,38px);line-height:1.1;letter-spacing:-.035em;font-weight:550}
- .chip-line>div{animation:settle .3s var(--ease)}
+/* A tablet held upright gets the wider single column. Sideways, the words and the chip sit side by side. */
+@media(min-width:801px){
+ .simple .swipe{width:100%;max-width:700px;margin:0 auto 40px}
+ .simple .swipe .figure:not(.spread){aspect-ratio:1.35}
+ .simple .swipe .figure:not(.spread) .stage{width:92%;top:46%}
+ .simple .swipe .figure.spread{aspect-ratio:1.1}
+}
+@media(min-width:1000px) and (orientation:landscape){
+ .simple .main-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw;align-items:center;padding-top:var(--nav)}
+ .simple .copy{padding-top:0}
+ .simple .copy #promise{font-size:min(4.3vw,9.4vh)}
+ .simple .swipe{margin:16px 0}
+ .simple .swipe .figure:not(.spread){aspect-ratio:auto;height:min(42vh,420px)}
+ .simple .swipe .figure:not(.spread) .stage{width:min(100%,50vh)}
+ .card-step h2{font-size:var(--t5)}
 }
 
 /* Home, second pass: less text, two typefaces, a light glass bar. */
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  header.solid{background:rgb(247 244 237/.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 }
-.stage-note{max-width:34em;font-size:14px;margin-top:22px}
-.chip-line p{margin:10px auto 0;max-width:22em;font-size:16px;line-height:1.45;color:var(--secondary)}
-.chip-line{min-height:190px}
-.briefs h2{margin-top:14px;font-size:clamp(28px,2.6vw,46px)}
+.stage-note{max-width:34em;font-size:var(--t2);margin-top:22px}
+.briefs h2{margin-top:14px;font-size:var(--t5)}
 .bio .question+p{margin-top:22px;max-width:31em}
 .bench .counts{width:min(100%,640px);margin:36px 0 0}
-@media(max-width:800px) and (min-height:561px) and (prefers-reduced-motion:no-preference){.simple .slides>.chapter{display:none}}
 .progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--copper);transform:scaleX(0);transform-origin:left;pointer-events:none}
 .nav-action{background:none;color:var(--ink);border:1px solid var(--ink)}
 .nav-action:hover{background:var(--ink);color:white}
 .end{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap;margin-block:clamp(36px,4vw,64px) clamp(56px,6vw,110px);padding-top:28px;border-top:1px solid #bcb9af}
 .onward{display:grid;gap:8px}
-.onward>span:last-child{display:flex;align-items:center;gap:14px;font-size:clamp(22px,2vw,32px);font-weight:550;letter-spacing:-.03em}
+.onward>span:last-child{display:flex;align-items:center;gap:14px;font-size:var(--t5);font-weight:550;letter-spacing:-.03em}
 .onward:hover>span:last-child{color:var(--copper-text)}
 .onward svg{width:20px;height:20px}
 @media(max-width:980px){.nav-action{margin-left:auto}}

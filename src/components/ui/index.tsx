@@ -2,7 +2,7 @@ import type {ComponentProps,ReactNode} from 'react'
 import {asset} from '../../lib/assets'
 import {site,href} from '../../content/site'
 export function Button({className='',...rest}:ComponentProps<'button'>){return <button type="button" className={'action '+className} {...rest}/>}
-export function Label({children}:{children:ReactNode}){return <span className="label font-mono uppercase">{children}</span>}
+export function Label({children}:{children:ReactNode}){return <span className="label">{children}</span>}
 export function Counts(){return <dl className="numbers">{site.proof.items.map(([n,text])=><div key={text}><dt>{text}</dt><dd>{n}</dd></div>)}</dl>}
 export function Card({children}:{children:ReactNode}){return <article className="card">{children}</article>}
 export function Pill({children}:{children:ReactNode}){return <span className="pill">{children}</span>}

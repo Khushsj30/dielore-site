@@ -2,14 +2,14 @@
 .figure.spread .stage{transform:translate(-65%,-50%) scale(.74);top:37%}
 .guide-layers{position:absolute;inset:0;pointer-events:none}
 .layer-choices{position:absolute;right:0;top:37%;transform:translateY(-50%);display:grid;gap:clamp(4px,2vh,26px);width:32%;pointer-events:auto}
-.layer-choices button{position:relative;border-block-start:1px solid #b7b6b1;min-height:48px;padding:8px 0;display:flex;align-items:center;gap:10px;font-size:clamp(13px,1.1vw,18px);font-weight:530;line-height:1.2}
-.layer-choices button span{font:11px 'JetBrains Mono',monospace}
+.layer-choices button{position:relative;border-block-start:1px solid #b7b6b1;min-height:48px;padding:8px 0;display:flex;align-items:center;gap:10px;font-size:var(--t2);font-weight:530;line-height:1.2}
+.layer-choices button span{font:var(--t1) 'JetBrains Mono',monospace}
 .layer-choices button:is(:hover,[aria-pressed=true]){color:var(--copper-text);border-color:currentColor}
 .layer-choices button[aria-pressed=true]:before{content:"";position:absolute;right:100%;top:-1px;width:clamp(32px,5vw,98px);height:1px;background:currentColor}
 .layer-choices button[aria-pressed=true]:after{content:"";position:absolute;right:calc(100% + clamp(32px,5vw,98px));top:-4px;width:7px;height:7px;background:currentColor;box-shadow:0 0 0 2px var(--paper);border-radius:50%}
 .layer-note{position:absolute;top:69%;width:100%;border-top:1px solid #c5c2b9;padding:16px 0;display:grid;grid-template-columns:1fr 2.3fr;gap:18px}
-.layer-note strong{font:500 clamp(24px,2.1vw,38px)/1.1 Inter,sans-serif;letter-spacing:-.025em}
-.layer-note p{color:var(--secondary);line-height:1.5;font-size:clamp(14px,1.07vw,18px)}
+.layer-note strong{font:500 var(--t5)/1.1 Inter,sans-serif;letter-spacing:-.025em}
+.layer-note p{color:var(--secondary);line-height:1.5;font-size:var(--t2)}
 .figure.spread figcaption{bottom:0}
 @media(prefers-reduced-motion:no-preference){
  .guide-layers{animation:settle .32s .14s backwards}
@@ -20,17 +20,17 @@
  .figure.spread .stage,.layer-choices{top:32%}
  .figure.spread .stage{transform:translate(-65%,-50%) scale(.62)}
  .layer-note{top:61%;padding-top:10px}
- .layer-note p{font-size:13px;line-height:1.35}
+ .layer-note p{font-size:var(--t2);line-height:1.35}
  .layer-choices{gap:5px}
 }
 @media(max-width:800px),(max-height:560px){
  .simple .figure.spread{aspect-ratio:auto;height:clamp(395px,110vw,560px)}
  .figure.spread .stage{top:30%;transform:translate(-68%,-50%) scale(.72)}
  .layer-choices{top:32%;width:33%;gap:5px}
- .layer-choices button{font-size:13px;gap:6px;min-height:45px}
- .layer-choices button span{font-size:10px}
+ .layer-choices button{font-size:var(--t2);gap:6px;min-height:45px}
+ .layer-choices button span{font-size:var(--t1)}
  .layer-note{top:60%;display:block;padding:11px 0}
- .layer-note strong{font-size:25px}
- .layer-note p{margin:6px 0 0;font-size:14px;line-height:1.38}
+ .layer-note strong{font-size:var(--t5)}
+ .layer-note p{margin:6px 0 0;font-size:var(--t2);line-height:1.38}
 }
 @media(prefers-reduced-motion:reduce){.figure .stage{transition:none}}
