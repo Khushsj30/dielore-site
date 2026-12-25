@@ -18,7 +18,7 @@ To check the production build:
 
 All copy and contact details are in `src/content/site.ts`. Every page is also written to HTML at build time by `src/prerender.tsx` and `tools/meta.mjs`, so components must not use `document` while rendering.
 
-The Ibex result comes from one recorded grouping: 33 failures from 8 planted bugs, one bug per build. It is not a benchmark score.
+The Ibex result comes from one recorded grouping: 33 failed test runs from 8 planted bugs, one bug per build. It is not a benchmark score.
 
 ## Test
 

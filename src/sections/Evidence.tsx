@@ -14,11 +14,11 @@ export function Evidence(){
   const Icon=[FileText,AudioLines,CodeXml][i]
   return <button key={title} aria-pressed={tab===i} onClick={()=>set(i)}><Icon/>{title}</button>})}</div>
  <div className="case-body" aria-live="polite">
- <Label>{site.synthetic}</Label>
+ <Label>{site.recorded}</Label>
  {tab===0?<div className="clause"><code>{h.specFile}</code><p>“{h.spec}”</p></div>:tab===1?<Samples/>:<RTL/>}
  <p className="explain">{h.notes[tab]}</p></div>
  </div>
- {missing&&<div className="case-body" role="status"><Label>{site.synthetic}</Label><div className="clause"><code>{site.missing.title}</code><p>{site.missing.body}</p></div><p className="explain">{site.missing.needed}</p></div>}
+ {missing&&<div className="case-body" role="status"><Label>{site.missing.label}</Label><div className="clause"><code>{site.missing.title}</code><p>{site.missing.body}</p></div><p className="explain">{site.missing.needed}</p></div>}
 
 
 
