@@ -88,3 +88,10 @@
  .label,.kicker .label,.case-body>.label,.layer-control .label{font-size:11px;letter-spacing:.03em}
  .actions .action{font-size:15px;padding-inline:18px}
 }
+/* Shared rows keep the scoring rows level when one question wraps, and when one card is open. */
+@media(min-width:741px){
+ .bench .triptych{row-gap:0}
+ .bench .triptych>article{display:grid;grid-row:span 5;grid-template-rows:subgrid}
+ .bench .triptych>article>div{grid-row:4}
+ .bench .triptych>article>details{grid-row:5}
+}
