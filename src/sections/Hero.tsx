@@ -1,56 +1,41 @@
 import {tab} from '../components/Links'
-import {Component,Suspense,lazy,useCallback,useEffect,useRef,useState,type ReactNode,type PointerEvent} from 'react'
-import {ArrowDown,ArrowRight,ArrowLeft,ArrowUpRight,Play,Layers,Minus,Plus} from 'lucide-react'
+import {useEffect,useRef,useState,type CSSProperties} from 'react'
+import {ArrowDown,ArrowRight,ArrowLeft,Play,Layers,Minus,Plus} from 'lucide-react'
 import {Label,Counts} from '../components/ui'
 import {site,href,counts,review} from '../content/site'
 import {useMedia,useReducedMotion} from '../lib/useReducedMotion'
 import {useScrollProgress} from '../lib/useScrollProgress'
-import {quality,type Quality,type Rig} from '../lib/quality'
 import {asset} from '../lib/assets'
-const Scene=lazy(()=>import('../three/Scene'))
-class Guard extends Component<{children:ReactNode;failed:()=>void}>{
- state={error:false}
- static getDerivedStateFromError(){return {error:true}}
- componentDidCatch(){this.props.failed()}
- render(){return this.state.error?null:this.props.children}
-}
 const parts=['shadow','substrate','routing','silicon']
 export function Reading(){return <div className="reading">
  <code>{site.signal}</code><div><span>{site.pass} <strong>0</strong></span><span>{site.fail} <strong>1</strong></span></div>
 </div>}
 export function RTL(){return <div className="rtl"><code>{site.file}</code><pre>{site.prefix}{'\n'}  {'{'}<mark>{site.value}</mark>{site.suffix}</pre></div>}
 function Still({index}:{index:number}){
- return <img className="still" alt="" draggable={false} loading="lazy" src={asset('posters/chapter-'+index+'.webp')}/>
+ return <img className="still" width="685" height="587" alt="" draggable={false} loading="lazy" src={asset('posters/chapter-'+index+'.webp')}/>
 }
-function Illustration({state,index,tier}:{state:Rig;index:number;tier:Quality}){
- const [layer,selectLayer]=useState(0)
- const [spread,toggle]=useState(false),[live,show]=useState(false)
- const [unavailable,disable]=useState(false)
- const ready=useCallback(()=>show(true),[])
- const failed=useCallback(()=>{show(false);disable(true)},[])
- useEffect(()=>{state.spread=Number(spread&&!index);state.frame()},[spread,state,index])
- const stage=useRef<HTMLDivElement>(null)
- function move(e:PointerEvent<HTMLDivElement>){
-  if(spread||e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  const node=e.currentTarget,box=node.getBoundingClientRect()
-  state.dx=(e.clientX-box.left)/box.width-.5;state.dy=(e.clientY-box.top)/box.height-.5
-  node.style.setProperty('--dx',String(state.dx));node.style.setProperty('--dy',String(state.dy))
- }
- function reset(){state.dx=state.dy=0;stage.current?.style.removeProperty('--dx');stage.current?.style.removeProperty('--dy')}
+function Illustration({index=0,wide=false}:{index?:number;wide?:boolean}){
+ const [layer,selectLayer]=useState(0),[spread,toggle]=useState(false)
+ const [ready,load]=useState(false)
  const first=index===0
  useEffect(()=>{if(!first)toggle(false)},[first])
- function explore(){
-  if(!spread){reset();selectLayer(0)}
-  toggle(!spread)
- }
- return <figure className={'figure '+(spread&&first?'spread ':'')+(live?'live ':'')+(first?'':'chapter-figure')} data-tier={tier} data-selected={layer}>
- <div className="stage" data-scene={index} ref={stage} onPointerMove={move} onPointerLeave={reset}>
+ // Fetch the later pictures once the first screen is done, so none of them pops in while scrolling.
+ useEffect(()=>{
+  if(!wide)return
+  const start=()=>load(true)
+  if(document.readyState==='complete'){start();return}
+  window.addEventListener('load',start)
+  return()=>window.removeEventListener('load',start)
+ },[wide])
+ function explore(){if(!spread)selectLayer(0);toggle(!spread)}
+ return <figure className={'figure '+(spread&&first?'spread ':'')+(first?'':'chapter-figure')} data-selected={layer}>
+ <div className="stage" data-scene={index}>
   <div className="poster-layer" aria-hidden="true">
-  {first?<span className="drift">{parts.map(part=><img key={part} className={part} fetchPriority={part==='substrate'?'high':'auto'} src={asset('posters/'+part+(window.innerWidth<=800?'-sm':'')+'.webp')} alt="" width="1470" height="1260" draggable={false}/>)}</span>:!live&&<Still index={index}/>}
+  <span className="drift" data-on={first||undefined}>{parts.map(part=><picture key={part}>
+   <source media="(max-width:800px)" srcSet={asset('posters/'+part+'-sm.webp')}/>
+   <img className={part} decoding="sync" fetchPriority={part==='substrate'?'high':'auto'} src={asset('posters/'+part+'.webp')} alt="" width="1470" height="1260" draggable={false}/></picture>)}</span>
+  {wide&&(ready||!first)&&site.steps.map((step,i)=><img key={step.short} className="still" data-on={index===i+1||undefined} alt="" draggable={false} src={asset('posters/chapter-'+(i+1)+'.webp')}/>)}
   </div>
-  {!unavailable&&tier!=='low'&&<div className="viewport" aria-hidden="true">
-    <Guard failed={failed}><Suspense fallback={null}><Scene state={state} quality={tier} ready={ready} failed={failed}/></Suspense></Guard>
-  </div>}
   {first&&<><button className="touch" type="button" aria-label={site.toggle} aria-describedby="die-label" aria-pressed={spread} onClick={explore}/>
   <span id="die-label" className="sr-only">{site.die}</span>
   <span className="leader" aria-hidden="true"><span/><Label>{site.layers[0]}</Label></span></>}
@@ -66,12 +51,11 @@ function Illustration({state,index,tier}:{state:Rig;index:number;tier:Quality}){
  <figcaption>{first?<button className="layer-control" aria-pressed={spread} onClick={explore}><Layers/><Label>{spread?site.assemble:site.explode}</Label>{spread?<Minus/>:<Plus/>}</button>:<Label>{site.steps[index-1].caption}</Label>}</figcaption>
  </figure>
 }
-function Groups({state}:{state:Rig}){
+function Groups(){
  const [pick,select]=useState(0)
  const dialog=useRef<HTMLDialogElement>(null)
- function choose(index:number){select(index);state.selection=index;state.frame()}
  return <div className="counts"><Label>{site.groupNote}</Label>
- <div>{counts.map((n,j)=><button key={j} onClick={()=>choose(j)} aria-pressed={pick===j} aria-label={site.group+' '+(j+1)+', '+n} title={site.samples[j][0]}>{n}</button>)}</div>
+ <div>{counts.map((n,j)=><button key={j} onClick={()=>select(j)} aria-pressed={pick===j} aria-label={site.group+' '+(j+1)+', '+n} title={site.samples[j][0]}>{n}</button>)}</div>
  <dl aria-live="polite"><div><dt>{site.sample}</dt><dd>{site.samples[pick][0]}</dd></div>
  <div><dt>{site.suspect}</dt><dd>{site.samples[pick][1]}</dd></div></dl>
  <button className="inline-link group-more" onClick={()=>dialog.current?.showModal()}>{review.details}<ArrowRight/></button>
@@ -85,11 +69,9 @@ function Groups({state}:{state:Rig}){
 }
 export function Hero({watch}:{watch:()=>void}){
  const root=useRef<HTMLElement>(null)
- const compact=useMedia('(max-width:800px), (max-height:560px)',true),reduced=useReducedMotion()
- const [tier,choose]=useState<Quality|null>(null)
- useEffect(()=>{if(!compact&&!reduced){const id=setTimeout(()=>choose(quality()),330);return()=>clearTimeout(id)}},[compact,reduced])
- const simple=compact||reduced||tier==='low'
- const {index,state,go}=useScrollProgress(root,simple)
+ const compact=useMedia('(max-width:800px), (max-height:560px)'),reduced=useReducedMotion()
+ const simple=compact||reduced
+ const {index,go}=useScrollProgress(root,simple)
  const chapters=[site.start,...site.steps.map(item=>item.short)]
  useEffect(()=>{
   const top=()=>go(0)
@@ -101,7 +83,7 @@ export function Hero({watch}:{watch:()=>void}){
  <a href="#after-journey" className="skip" onClick={e=>{e.preventDefault();document.getElementById('after-journey')?.focus()}}>{site.skipStory}</a>
  <div className="main-grid">
   <div className="slides">
-   <div className="copy" data-step="" inert={!simple&&index!==0}>
+   <div className="copy" data-step="" data-on={index===0||undefined} inert={!simple&&index!==0}>
     <div className="kicker"><i aria-hidden="true"/><Label>{site.label}</Label></div>
     <h1 id="promise">{site.heading[0]}<br/>{site.heading[1]} <em>{site.heading[2]}</em></h1>
     <p>{site.sub}</p>
@@ -113,19 +95,19 @@ export function Hero({watch}:{watch:()=>void}){
     <div className="proof"><Label>{site.proof.label}</Label><Counts/>
      <small>{site.proof.text} <a {...tab()} href={href('bench')}>{site.proof.link}</a></small></div>
    </div>
-   {simple&&<Illustration state={state} index={0} tier="low"/>}
-   {site.steps.map((item,i)=>simple&&[0,1,3,4].includes(i)?null:<article className="copy chapter" data-step="" key={item.tag} inert={!simple&&index!==i+1}>
+   {simple&&<Illustration/>}
+   {site.steps.map((item,i)=>simple&&[0,1,3,4].includes(i)?null:<article className="copy chapter" data-step="" data-on={index===i+1||undefined} key={item.tag} inert={!simple&&index!==i+1}>
     <div className="kicker"><i/><Label>{item.tag}</Label></div>
     <h2>{item.title}<br/><em>{item.em}</em></h2>
     <p>{item.copy}</p>
-    {i===2&&<Groups state={state}/>}
+    {i===2&&<Groups/>}
     {i===3&&<Reading/>}{i===4&&<><RTL/><a className="inline-link" {...tab()} href={href('how')}>{site.see}<ArrowRight/></a></>}
     {simple&&<figure><Still index={i+1}/><figcaption><Label>{item.caption}</Label></figcaption></figure>}
    </article>)}
   </div>
-  {!simple&&<Illustration state={state} index={index} tier={tier??"low"}/>}
+  {!simple&&<Illustration index={index} wide/>}
  </div>
- {!simple&&<div className="baseline">
+ {!simple&&<div className="baseline" style={{'--progress':index/5} as CSSProperties}>
   <button className="next" onClick={()=>index===5?document.getElementById('after-journey')?.scrollIntoView():go(index+1)}><ArrowDown/><Label>{index?site.jump:site.scroll}</Label></button>
   <div className="rail" role="group" aria-label={site.chapters}>
    {chapters.map((word,i)=><button key={word} aria-label={word} aria-current={i===index?'step':undefined} onClick={()=>go(i)}><Label>{String(i+1).padStart(2,'0')}</Label>{i===index&&<Label>{word}</Label>}</button>)}

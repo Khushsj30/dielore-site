@@ -8,7 +8,7 @@ const inline=(path,type)=>'data:'+type+';base64,'+fs.readFileSync('public/'+path
 const styles=css.replace(/url\((?:\.\.\/|\.\/)?(fonts\/[\w-]+\.woff2)\)/g,(_,f)=>'url('+inline(f,'font/woff2')+')')
 if(styles.includes('url(../fonts'))throw Error('font')
 const files={'logo.svg':inline('logo.svg','image/svg+xml'),'dielore.vtt':inline('dielore.vtt','text/vtt')}
-for(const dir of ['models','posters'])for(const f of fs.readdirSync('public/'+dir))if(f.endsWith('.webp'))files[dir+'/'+f]=inline(dir+'/'+f,'image/webp')
+for(const dir of ['posters'])for(const f of fs.readdirSync('public/'+dir))if(f.endsWith('.webp'))files[dir+'/'+f]=inline(dir+'/'+f,'image/webp')
 files['khush.webp']=inline('khush.webp','image/webp')
 const video=fs.readFileSync('public/dielore.mp4').toString('base64')
 // Keep the movie encoded until the user actually mounts the video player.

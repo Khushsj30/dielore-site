@@ -1,4 +1,3 @@
-export const navigation={question:'Leave',brand:'Dielore?',info:'This link opens in a new tab. You can return to this page right where you left off.',stay:'Stay here',newTab:'Open in new tab',close:'Close'}
 export const counts=[15,4,4,3,2,1,1,1,1,1] as const
 export const routes={how:'how-it-works',film:'demo',bench:'benchmark',open:'open-source',founder:'founder',partner:'design-partners'} as const
 export type Panel=keyof typeof routes

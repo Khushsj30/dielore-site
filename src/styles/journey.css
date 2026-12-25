@@ -1,8 +1,7 @@
-@import 'lenis/dist/lenis.css';
 #main:focus,.directory:focus{outline:0}
 .links a{display:flex;align-items:center}
 .links a[aria-current]:after{transform:scaleX(1)}
-.cinematic{height:535vh}
+.cinematic{height:300vh}
 .cinematic .hero{position:sticky;top:0;height:100vh;min-height:0}
 .cinematic .main-grid{min-height:0;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr)}
 .slides{min-width:0}
@@ -20,20 +19,16 @@
 .counts>div button:hover,.counts>div button[aria-pressed=true]{color:var(--copper-text);border-color:var(--copper)}
 .figure{isolation:isolate}
 .stage{cursor:default}
-.poster-layer,.viewport,.touch{position:absolute;inset:0;width:100%;height:100%}
+.poster-layer,.touch{position:absolute;inset:0;width:100%;height:100%}
 .touch{cursor:zoom-in}
 .spread .touch{cursor:zoom-out}
 .chapter-figure .stage{cursor:default}
 .stage .still{transform:none}
-.viewport,.poster-layer{pointer-events:none;transition:opacity .5s}
-.viewport,.live .poster-layer{opacity:0}
-.live .viewport{opacity:1}
-.live .stage:before{content:'';position:absolute;inset:0;background:center / contain no-repeat url('/posters/shadow.webp');pointer-events:none;opacity:.74;transform:translateY(4%)}
-.chapter-figure.live .stage:before{opacity:.2}.chapter-figure.live .stage[data-scene="2"]:before{opacity:.05}.chapter-figure.live .stage[data-scene="3"]:before{opacity:.12}
+.poster-layer{pointer-events:none}
 .leader{pointer-events:none}
 .chapter-figure figcaption{bottom:5%;left:0;text-align:center;color:var(--secondary);display:flex;justify-content:center}
 .baseline{position:relative;gap:15px}
-.baseline:before{content:'';position:absolute;top:-1px;left:0;right:0;transform-origin:left;background:var(--copper);height:1px;transform:scaleX(var(--progress,0))}
+.baseline:before{content:'';position:absolute;top:-1px;left:0;right:0;transform-origin:left;background:var(--copper);height:1px;transform:scaleX(var(--progress,0));transition:transform .3s}
 .rail,.arrows,.rail button,.arrows button,.next,.inline-link,.contacts,.topics,.case-options,.case-options button,.dir-head,.destinations a{display:flex;align-items:center}
 .rail{gap:5px}
 .rail button,.arrows button,.next{min-height:44px;justify-content:center;gap:9px}

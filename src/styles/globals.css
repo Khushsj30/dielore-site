@@ -50,15 +50,15 @@ em{font:italic 400 1.135em/1 'Instrument Serif',serif;letter-spacing:-.027em}
 .stage{position:absolute;width:116%;aspect-ratio:7/6;left:51%;top:47%;transform:translate(-50%,-50%);cursor:zoom-in;outline-offset:-8px}
 .spread .stage{cursor:zoom-out}
 .drift,.stage img{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.drift{transition:transform .9s var(--ease),scale .9s var(--ease);transform:translate(calc(var(--dx,0)*10px),calc(var(--dy,0)*10px)) rotate(calc(var(--dx,0)*1.8deg))}
+.drift{transition:transform .9s var(--ease),scale .9s var(--ease)}
 .stage img{transition:transform 1.04s var(--ease);object-fit:contain}
-.silicon{--rise:-3%;--parallax:1}
-.routing{--rise:0%;--parallax:.5}
-.substrate{--rise:1%;--parallax:.2}
-.shadow{--rise:2%;--parallax:0;box-shadow:none}
+.silicon{--rise:-3%}
+.routing{--rise:0%}
+.substrate{--rise:1%}
+.shadow{--rise:2%;box-shadow:none}
 .spread .silicon{--rise:-15%}
 .spread .substrate,.spread .shadow{--rise:9%}
-.stage img{transform:translate(calc(var(--dx,0)*var(--parallax)*16px),calc(var(--rise) + var(--dy,0)*var(--parallax)*15px))}
+.stage img{transform:translateY(var(--rise))}
 .leader{position:absolute;top:12%;left:63%;display:flex;align-items:center;gap:10px;transition:opacity .35s;color:#575650}
 .leader>span:first-child{position:relative;width:54px;height:1px;background:#939085}
 .leader>span:first-child:before{content:'';display:block;width:63px;height:1px;position:absolute;right:100%;top:0;background:#939085;transform-origin:right;transform:rotate(-44deg)}

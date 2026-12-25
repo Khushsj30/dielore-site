@@ -20,7 +20,6 @@ export default function App(){
  const [page,setPage]=useState(readPage),[watch,play]=useState(false)
  const main=useRef<HTMLElement>(null)
  useLayoutEffect(()=>{
-  document.getElementById('root')?.removeAttribute('data-static')
   const change=()=>{play(false);setPage(readPage());window.scrollTo({top:0,behavior:'instant'});main.current?.focus({preventScroll:true})}
   window.addEventListener('hashchange',change)
   return ()=>window.removeEventListener('hashchange',change)

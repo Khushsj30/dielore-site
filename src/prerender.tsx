@@ -1,9 +1,16 @@
 import {renderToString} from 'react-dom/server'
 import App from './App'
+import {Hero} from './sections/Hero'
 // Runs in Node during the build. Each page ships as readable HTML, so text shows before any script loads.
-// The browser app then replaces it. Phones get this home layout; larger screens wait for the animated one.
+// The home page opens in one of two layouts, so both go into the file and CSS shows the right one.
+function hero(wide:boolean){
+ Object.assign(globalThis,{matchMedia:()=>({matches:!wide,addEventListener(){},removeEventListener(){}})})
+ return renderToString(<Hero watch={()=>{}}/>)
+}
 export function render(path:string){
- const root='https://build.local/'
- Object.assign(globalThis,{location:new URL(path?path+'/':'',root),window:{innerWidth:390}})
- return renderToString(<App/>)
+ Object.assign(globalThis,{location:new URL(path?path+'/':'','https://build.local/'),window:{}})
+ const wide=path?'':hero(true),phone=hero(false),html=renderToString(<App/>)
+ if(path)return html
+ if(!html.includes(phone))throw Error('Home hero not found')
+ return html.replace(phone,()=>'<div class="static-phone">'+phone+'</div><div class="static-wide">'+wide+'</div>')
 }

@@ -43,11 +43,10 @@ with sync_playwright() as pw:
    plain.goto(base+slug+('/' if slug else ''))
    assert words in plain.locator('#root').inner_text(),slug
    if not slug:
-    box=plain.locator('.proof').bounding_box()
+    box=plain.locator('.proof:visible').bounding_box()
     assert box['y']+box['height']<812,box
     plain.screenshot(path='tools/no-script-mobile.jpg',type='jpeg',quality=90)
  goto('')
- if not offline:p.locator('.live canvas').wait_for()
  snap('start')
  if not offline:
   for w,h in [(1280,640),(1280,720),(1380,846),(1920,1000)]:
@@ -121,37 +120,32 @@ with sync_playwright() as pw:
   p.wait_for_timeout(350)
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),w
  size(390)
- assert p.locator('main a[target=_blank]').count()>=4
- p.locator('.bio a').scroll_into_view_if_needed()
- before=p.evaluate('scrollY')
- with p.expect_popup() as child:p.locator('.bio a').click()
- child.value.locator('.long-note').wait_for()
- assert child.value.evaluate('window.opener===null')
- from urllib.parse import unquote
- assert 'Let’s talk about Dielore' in unquote(child.value.locator('.long-note a.action').get_attribute('href'))
- child.value.close()
- assert abs(p.evaluate('scrollY')-before)<3
- p.context.route('https://www.linkedin.com/**',lambda route:route.fulfill(status=200,body='Local test destination'))
- click('footer .out-link')
- p.locator('.away[open]').wait_for()
- snap('confirm-mobile')
- p.keyboard.press('Escape')
- assert p.locator('.away[open]').count()==0
- click('footer .out-link')
- click('.away[open] .away-buttons button')
- assert p.locator('.away[open]').count()==0
- click('footer .out-link')
- with p.expect_popup() as external:click('.away[open] a')
- external.value.wait_for_load_state()
- assert external.value.url.startswith('https://www.linkedin.com/company/dielore') and external.value.evaluate('window.opener===null')
- external.value.close()
- p.locator('footer .out-link').last.click()
- assert p.locator('.away[open] a').get_attribute('href')=='https://www.linkedin.com/company/dielore/'
- p.keyboard.press('Escape')
+ # Links stay in this tab, and Back returns to the same place.
+ assert p.locator('a[target]').count()==0
+ pages=len(p.context.pages)
+ def there_and_back(sel):
+  p.locator(sel).first.scroll_into_view_if_needed();p.wait_for_timeout(200)
+  before=p.evaluate('scrollY');url=p.url
+  p.locator(sel).first.click();p.wait_for_function('u=>location.href!==u',arg=url);p.wait_for_load_state()
+  p.go_back(wait_until='load');p.wait_for_timeout(500)
+  assert p.url==url and abs(p.evaluate('scrollY')-before)<3,(sel,before,p.evaluate('scrollY'))
+ if not offline:
+  p.context.route('https://www.linkedin.com/**',lambda route:route.fulfill(status=200,content_type='text/html',body='Local test destination'))
+  there_and_back('.bio a');there_and_back('footer .foot-links a[href*=linkedin]')
+  size(1380,846);p.emulate_media(reduced_motion='no-preference');goto('')
+  # The story shows exactly one complete step wherever a scroll stops.
+  p.mouse.move(400,400)
+  for _ in range(9):
+   p.mouse.wheel(0,130);p.wait_for_timeout(450)
+   shown=p.locator('.journey .copy').evaluate_all('els=>els.map(e=>getComputedStyle(e)).filter(s=>s.visibility==="visible").map(s=>+s.opacity)')
+   assert shown==[1],shown
+  there_and_back('.lab .inline-link[href]');there_and_back('.briefs a')
+  p.emulate_media(reduced_motion='reduce');size(390);goto('')
+ assert len(p.context.pages)==pages
  click('.menu')
- with p.expect_popup() as opened:p.locator('.links a').last.click()
- opened.value.locator('.long-note').wait_for()
- opened.value.close()
+ p.locator('.links a').last.click()
+ p.locator('.long-note').wait_for()
+ goto('')
  assert p.locator('.journey').count()==1
  goto('founder')
  p.locator('.long-note').wait_for()

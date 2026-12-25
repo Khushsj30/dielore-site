@@ -1,5 +1,11 @@
-/* The home page is prerendered in its phone layout, so hide it where the animated layout takes over. */
-@media(min-width:801px) and (min-height:561px){#root[data-static=home]{visibility:hidden}}
+/* The build writes both home layouts into the page. This picks the one the app will use, so nothing jumps when it starts. */
+.static-wide{display:none}
+@media(min-width:801px) and (min-height:561px) and (prefers-reduced-motion:no-preference){.static-wide{display:block}.static-phone{display:none}}
+/* One step at a time: the old one leaves quickly, then the new one comes in. */
+.cinematic .copy{opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s}
+.cinematic .copy[data-on]{opacity:1;visibility:visible;transition:opacity .22s .1s,visibility 0s .1s}
+.cinematic .drift,.cinematic .still{opacity:0;transition:opacity .25s}
+.cinematic .drift[data-on],.cinematic .still[data-on]{opacity:1}
 
 .numbers{display:flex;gap:clamp(18px,2.2vw,40px)}
 .numbers>div{display:flex;flex-direction:column-reverse;gap:2px}
@@ -95,3 +101,4 @@
  .bench .triptych>article>div{grid-row:4}
  .bench .triptych>article>details{grid-row:5}
 }
+.simple .chapter .still{height:auto}
