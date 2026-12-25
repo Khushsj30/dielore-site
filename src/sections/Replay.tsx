@@ -77,7 +77,7 @@ export function Replay({standalone=false}:{standalone?:boolean}){
     <button className="switcher" onClick={()=>set(!movie)}>{movie?<SquareTerminal/>:<FilmIcon/>}{movie?r.back:r.film}</button></div>
    <div className="replay-note"><Label>{movie?r.clip:site.synthetic}</Label><p>{movie?site.film.description:r.context}</p></div>
    {movie?<div className="screen"><Film/></div>:<Console/>}
-   <div className="under-console"><p>{movie?site.unknown:r.caveat}</p><a className="inline-link" href={href('how')}>{r.more}<ArrowRight/></a></div>
+   <div className="under-console"><p>{movie?site.unknown:r.caveat}</p></div>
   </div>
  </section>
 }

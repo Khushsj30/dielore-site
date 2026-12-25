@@ -1,7 +1,7 @@
 import {tab,External,destination} from '../components/Links'
 import {type FormEvent} from 'react'
 import {ArrowRight,ArrowUpRight,ArrowUp,LockKeyhole,Plus,Mail} from 'lucide-react'
-import {site,release,href,review,results} from '../content/site'
+import {site,release,href,review,results,type Panel} from '../content/site'
 import {asset} from '../lib/assets'
 import {Label,Brand,Counts} from '../components/ui'
 import {Evidence} from './Evidence'
@@ -12,7 +12,7 @@ const keys=['localisation','grouping','uncertainty'] as const
 const mail=(subject:string,body='',address:string=release.contactEmail)=>/^[a-z0-9._+-]+@[a-z0-9.-]+$/i.test(address)?'mailto:'+address+(subject?'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body):''):''
 export function Benchmark({page=false}:{page?:boolean}){
  if(!page)return <section className="bound section briefs">
- {review.briefs.map(b=><article key={b.label}><Label>{b.label}</Label><h2>{b.title}</h2><p>{b.body}</p><a className="inline-link" {...tab()} href={href(b.to)}>{b.link}<ArrowRight/></a></article>)}
+ {review.briefs.map(b=><article key={b.label}><Label>{b.label}</Label><h2>{b.title}</h2><p>{b.body}</p>{'to' in b&&<a className="inline-link" {...tab()} href={href(b.to)}>{b.link}<ArrowRight/></a>}</article>)}
  </section>
  return <section className="section bound bench">
  <Label>{m.label}</Label><h1>{a.title} <em>{a.em}</em></h1>
@@ -37,10 +37,9 @@ export function Flow(){
  <div className="section-intro"><div><Label>{f.label}</Label><h1>{f.headline} <em>{f.em}</em></h1></div><p>{f.body}</p></div>
  <div className="tools-row">{site.open.items.map(([name,desc])=><article key={name}><code>{name}</code><p>{desc}</p><Label>{site.open.status}</Label></article>)}
  <article><code>{f.commercial}</code><p>{f.commercialNote}</p><Label>{site.open.planned}</Label></article></div>
- <a className="inline-link" {...tab()} href={href('partner')}>{f.ask}<ArrowRight/></a>
  </section>
  <section className="safe"><div className="section bound">
- <div><Label>{f.safety}</Label><h2>{f.title} <em>{f.ending}</em></h2><p>{f.description}</p><p>{f.planned}</p><a className="inline-link" {...tab()} href={href('partner')}>{site.cta}<ArrowRight/></a></div>
+ <div><Label>{f.safety}</Label><h2>{f.title} <em>{f.ending}</em></h2><p>{f.description}</p><p>{f.planned}</p></div>
  <div className="vault" aria-hidden="true"><div className="outline"><div className="outline"><div className="outline"><div className="seal"><LockKeyhole/></div></div></div></div></div>
  </div></section></>
 }
@@ -56,7 +55,7 @@ export function Founder({page=false}:{page?:boolean}){
  <div><Label>{who.label}</Label><h1>{l.title} <em>{l.em}</em></h1>
  <p>{l.opening}</p><p className="pull">{l.lead}</p><p>{l.first}</p><p>{l.second}</p><p className="principle">{l.principle}</p>
  <p>{l.third}</p><p>{l.future}</p><p>{l.invite}</p><p><strong>{l.name}</strong></p>
- <a className="action" href={mail(l.subject,'',l.email)}>{l.talk}<Mail/></a></div></section>
+ <a className="inline-link" href={mail(l.subject,'',l.email)}>{l.talk}<Mail/></a></div></section>
 }
 function pilotMail(flow='',issue='',name='',company='',email=''){
  const signature=[e.thanks,name||e.name,company,email].filter(Boolean).join('\r\n')
@@ -71,7 +70,7 @@ export function Pilot({page=false}:{page?:boolean}){
   location.href=pilotMail(text('flow'),text('issue'),text('name'),text('company'),text('email'))
  }
  if(!page)return <section className="section bound invitation"><div><Label>{site.partner.label}</Label><h2 className="question">{t.title} <em>{t.em}</em></h2><p>{t.home}</p></div>
- <div><a className="action" {...tab()} href={href('partner')}>{site.cta}<ArrowRight/></a><a className="inline-link" href={intro}>{t.direct}<Mail/></a></div></section>
+ <div><a className="action" {...tab()} href={href('partner')}>{site.cta}<ArrowRight/></a></div></section>
  return <section className="section bound pilot pilot-page">
  <div><Label>{site.partner.label}</Label><h1 className="question">{t.title} <em>{t.em}</em></h1><p>{t.body}</p>
  <a className="action" href={intro}>{t.direct}<Mail/></a>
@@ -88,6 +87,13 @@ export function Pilot({page=false}:{page?:boolean}){
  <button className="action entire" type="submit">{t.open}<ArrowRight/></button>
  </fieldset></form></details></div>
  <div><Label>{t.scope}</Label>{t.steps.map(([title,body],i)=><article key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></article>)}<Inputs/></div></section>
+}
+// Every page ends the same way: where to go next, and one way to start a conversation.
+export function End({id}:{id:Panel}){
+ const next=id==='how'||id==='film'||id==='bench'||id==='open'?review.next[id]:null
+ return <section className="end bound" aria-label={review.next.label}>
+ {next?<a className="onward" {...tab()} href={href(next[0])}><Label>{review.next.label}</Label><span>{next[1]}<ArrowRight/></span></a>:<span/>}
+ <a className="action" {...tab()} href={href('partner')}>{site.cta}<ArrowRight/></a></section>
 }
 export function Inputs(){
  const {title,items}=review.inputs

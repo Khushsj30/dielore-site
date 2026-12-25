@@ -89,7 +89,6 @@ export function Hero({watch}:{watch:()=>void}){
     <p>{site.sub}</p>
     <div className="actions">
      <button className="action" onClick={watch}><Play fill="currentColor"/>{site.watch}</button>
-     <a className="inline-link hero-pilot" {...tab()} href={href('partner')}>{site.cta}<ArrowRight/></a>
     </div>
     <small className="stage-note">{review.runs}</small>
    </div>
@@ -98,7 +97,7 @@ export function Hero({watch}:{watch:()=>void}){
     <div className="kicker"><i/><Label>{item.tag}</Label></div>
     <h2>{item.title}<br/><em>{item.em}</em></h2>
     <p>{item.copy}</p>
-    {i===3&&<Reading/>}{i===4&&<><RTL/><a className="inline-link" {...tab()} href={href('how')}>{site.see}<ArrowRight/></a></>}
+    {i===3&&<Reading/>}{i===4&&<><RTL/></>}
     {simple&&<figure><Still index={i+1}/><figcaption><Label>{item.caption}</Label></figcaption></figure>}
    </article>)}
   </div>
