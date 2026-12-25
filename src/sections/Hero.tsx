@@ -146,7 +146,7 @@ export function Hero({watch}:{watch:()=>void}){
   <div className="slides">
    <div className="copy" data-step="" data-on={index===0||undefined} inert={!simple&&index!==0}>
     <div className="kicker"><i aria-hidden="true"/><Label>{site.label}</Label></div>
-    <h1 id="promise">{site.heading[0]}<br/>{site.heading[1]} <em>{site.heading[2]}</em></h1>
+    <h1 id="promise">{site.heading[0]} <br/>{site.heading[1]} <em>{site.heading[2]}</em></h1>
     <p>{site.sub}</p>
     <div className="actions">
      <button className="action" onClick={watch}><Play fill="currentColor"/>{site.watch}</button>

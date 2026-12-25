@@ -2,8 +2,9 @@
 .static-wide{display:none}
 @media(min-width:801px) and (min-height:561px) and (prefers-reduced-motion:no-preference){.static-wide{display:block}.static-phone{display:none}}
 @media(hover:none) and (pointer:coarse){.static-wide{display:none}.static-phone{display:block}}
-#promise{font-size:min(4.3vw,82px)}
-@media(max-width:1000px){#promise{font-size:clamp(32px,9.2vw,62px)}}
+#promise{font-size:min(3.9vw,75px)}
+.simple #promise{text-wrap:balance}.simple #promise br{display:none}
+@media(max-width:1000px){#promise{font-size:clamp(34px,10vw,62px);text-wrap:balance}#promise br{display:none}}
 /* Before the scroll animation starts, only the step for this scroll position shows. */
 .cinematic .copy{opacity:0;visibility:hidden}
 .cinematic .copy[data-on]{opacity:1;visibility:visible}
@@ -59,7 +60,7 @@
 
 @media(min-width:801px) and (max-height:870px){
  .cinematic .hero .copy:first-child .kicker{margin-bottom:14px}
- .cinematic .copy:first-child #promise{font-size:min(4.3vw,9.4vh)}
+ .cinematic .copy:first-child #promise{font-size:min(3.9vw,8.6vh)}
  .cinematic .copy:first-child p{margin-top:14px;font-size:var(--t3)}
  .cinematic .copy:first-child .actions{margin-top:16px}
  .cinematic .stage-note{margin-top:10px}
@@ -69,7 +70,7 @@
 }
 @media(min-width:801px) and (max-height:670px){
  .cinematic .proof .label{display:none}
- .cinematic .copy:first-child #promise{font-size:min(4.3vw,8vh)}
+ .cinematic .copy:first-child #promise{font-size:min(3.9vw,8vh)}
  .cinematic .copy:first-child .kicker{margin-bottom:8px}
  .cinematic .copy:first-child .actions{margin-top:10px}
  .cinematic .actions .action{min-height:44px;padding-block:8px}
@@ -152,7 +153,7 @@
 @media(min-width:1000px) and (orientation:landscape){
  .simple .main-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw;align-items:center;padding-top:var(--nav)}
  .simple .copy{padding-top:0}
- .simple .copy #promise{font-size:min(4.3vw,9.4vh)}
+ .simple .copy #promise{font-size:min(3.9vw,8.6vh)}
  .simple .swipe{margin:16px 0}
  .simple .swipe .figure:not(.spread){aspect-ratio:auto;height:min(42vh,420px)}
  .simple .swipe .figure:not(.spread) .stage{width:min(100%,50vh)}
