@@ -102,3 +102,29 @@
  .bench .triptych>article>details{grid-row:5}
 }
 .simple .chapter .still{height:auto}
+
+/* The moving chip. It covers the still pictures only once its frames are ready. */
+.chip{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .16s}
+.drift,.still{transition:opacity .16s}
+.simple .drift,.simple .chip-hold .still{opacity:0}
+.simple .drift[data-on],.simple .chip-hold .still[data-on]{opacity:1}
+.stage[data-chip] .chip{opacity:1}
+.stage[data-chip] :is(.drift,.still){opacity:0!important}
+.chip-line{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .drift{animation:none}
+ .poster-layer{animation:float 8s ease-in-out infinite}
+}
+@media(max-width:800px) and (min-height:561px) and (prefers-reduced-motion:no-preference){
+ .chip-run{height:300svh}
+ .chip-hold{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:var(--nav)}
+ .chip-hold .figure:not(.spread){aspect-ratio:1.12;margin-top:0;flex:none}
+ .chip-hold .figure:not(.spread) .stage{width:100%;top:46%}
+ .chip-hold .chapter-figure figcaption{display:none}
+ .chip-line{display:block;min-height:112px;width:100%;margin-top:14px;text-align:center}
+ .chip-line strong{display:block;margin-top:10px;font-size:clamp(26px,7.4vw,38px);line-height:1.1;letter-spacing:-.035em;font-weight:550}
+ .chip-line>div{animation:settle .3s var(--ease)}
+}
+.stage[data-chip] .silicon{--rise:-2.4%}
+.stage[data-chip] .substrate{--rise:-6%}
+.stage[data-chip] .drift img{transition-duration:.22s}

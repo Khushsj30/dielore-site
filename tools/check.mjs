@@ -5,9 +5,9 @@ let count=0
 function check(path,publicFile){
  const name=path.replaceAll('\\','/')
  if(/(^|\/)(\.env(\..*)?|\.npmrc|\.git|credentials.*)$|\.(pem|key|p12|pfx|map|db|sqlite|bak|log)$/i.test(name)) warnings.push(name)
- if(publicFile&&!/\.(html|css|js|png|svg|webp|woff2|txt|mp4|vtt|xml)$|\/_headers$/i.test(name))warnings.push(name)
+ if(publicFile&&!/\.(html|css|js|png|svg|webp|woff2|txt|mp4|vtt|xml|bin)$|\/_headers$/i.test(name))warnings.push(name)
  count++
- if(/\.(webp|png|woff2|mp4)$/.test(name))return
+ if(/\.(webp|png|woff2|mp4|bin)$/.test(name))return
  const s=readFileSync(path,'utf8')
  const patterns=[/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,/\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/,/gh[pousr]_[a-zA-Z0-9]{30,}|github_pat_[a-zA-Z0-9_]{35,}|sk-(?:proj-)?[A-Za-z0-9_-]{32,}|AIza[0-9A-Za-z_-]{35}/,/(?:api[_-]?key|client[_-]?secret|access[_-]?token|password)\s*[:=]\s*["'][^"'\n]{10,}["']/i,/(?:mongodb(?:\+srv)?|postgres(?:ql)?|mysql):\/\/[^/\s]+:[^/\s]+@/i]
  if(patterns.some(re=>re.test(s)))warnings.push(name+' possible secret')

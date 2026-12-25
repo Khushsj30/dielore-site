@@ -1,10 +1,11 @@
 import {tab} from '../components/Links'
-import {useEffect,useRef,useState,type CSSProperties} from 'react'
+import {useEffect,useRef,useState,type CSSProperties,type RefObject} from 'react'
 import {ArrowDown,ArrowRight,ArrowLeft,Play,Layers,Minus,Plus} from 'lucide-react'
 import {Label,Counts} from '../components/ui'
 import {site,href,counts,review} from '../content/site'
 import {useMedia,useReducedMotion} from '../lib/useReducedMotion'
 import {useScrollProgress} from '../lib/useScrollProgress'
+import {useChip} from '../lib/useChip'
 import {asset} from '../lib/assets'
 const parts=['shadow','substrate','routing','silicon']
 export function Reading(){return <div className="reading">
@@ -14,19 +15,21 @@ export function RTL(){return <div className="rtl"><code>{site.file}</code><pre>{
 function Still({index}:{index:number}){
  return <img className="still" width="685" height="587" alt="" draggable={false} loading="lazy" src={asset('posters/chapter-'+index+'.webp')}/>
 }
-function Illustration({index=0,wide=false}:{index?:number;wide?:boolean}){
+function Illustration({index=0,track,film,onScene}:{index?:number;track:RefObject<HTMLElement|null>;film:'wide'|'phone'|null;onScene?:(i:number)=>void}){
+ const canvas=useRef<HTMLCanvasElement>(null)
+ useChip(track,canvas,film,onScene)
  const [layer,selectLayer]=useState(0),[spread,toggle]=useState(false)
  const [ready,load]=useState(false)
  const first=index===0
  useEffect(()=>{if(!first)toggle(false)},[first])
  // Fetch the later pictures once the first screen is done, so none of them pops in while scrolling.
  useEffect(()=>{
-  if(!wide)return
+  if(!film)return
   const start=()=>load(true)
   if(document.readyState==='complete'){start();return}
   window.addEventListener('load',start)
   return()=>window.removeEventListener('load',start)
- },[wide])
+ },[film])
  function explore(){if(!spread)selectLayer(0);toggle(!spread)}
  return <figure className={'figure '+(spread&&first?'spread ':'')+(first?'':'chapter-figure')} data-selected={layer}>
  <div className="stage" data-scene={index}>
@@ -34,7 +37,8 @@ function Illustration({index=0,wide=false}:{index?:number;wide?:boolean}){
   <span className="drift" data-on={first||undefined}>{parts.map(part=><picture key={part}>
    <source media="(max-width:800px)" srcSet={asset('posters/'+part+'-sm.webp')}/>
    <img className={part} decoding="sync" fetchPriority={part==='substrate'?'high':'auto'} src={asset('posters/'+part+'.webp')} alt="" width="1470" height="1260" draggable={false}/></picture>)}</span>
-  {wide&&(ready||!first)&&site.steps.map((step,i)=><img key={step.short} className="still" data-on={index===i+1||undefined} alt="" draggable={false} src={asset('posters/chapter-'+(i+1)+'.webp')}/>)}
+  {(ready||!first)&&site.steps.map((step,i)=><img key={step.short} className="still" data-on={index===i+1||undefined} alt="" draggable={false} src={asset('posters/chapter-'+(i+1)+'.webp')}/>)}
+  <canvas ref={canvas} className="chip"/>
   </div>
   {first&&<><button className="touch" type="button" aria-label={site.toggle} aria-describedby="die-label" aria-pressed={spread} onClick={explore}/>
   <span id="die-label" className="sr-only">{site.die}</span>
@@ -67,6 +71,15 @@ function Groups(){
  {(pick===0||pick===4||pick===1||pick===7)&&<p>{review.same}</p>}
  <button className="action" onClick={()=>dialog.current?.close()}>{review.close}</button></div></dialog></div>
 }
+// On phones the chip stays on screen for a short stretch and moves through the same five scenes.
+function PhoneChip({film}:{film:'phone'|null}){
+ const track=useRef<HTMLDivElement>(null),[scene,setScene]=useState(0)
+ const step=site.steps[scene-1]
+ return <div className="chip-run" ref={track}><div className="chip-hold">
+  <Illustration index={scene} track={track} film={film} onScene={setScene}/>
+  <div className="chip-line">{step&&<div key={scene}><Label>{step.tag}</Label><strong>{step.title} {step.em}</strong></div>}</div>
+ </div></div>
+}
 export function Hero({watch}:{watch:()=>void}){
  const root=useRef<HTMLElement>(null)
  const compact=useMedia('(max-width:800px), (max-height:560px)'),reduced=useReducedMotion()
@@ -95,7 +108,7 @@ export function Hero({watch}:{watch:()=>void}){
     <div className="proof"><Label>{site.proof.label}</Label><Counts/>
      <small>{site.proof.text} <a {...tab()} href={href('bench')}>{site.proof.link}</a></small></div>
    </div>
-   {simple&&<Illustration/>}
+   {simple&&<PhoneChip film={compact&&!reduced?'phone':null}/>}
    {site.steps.map((item,i)=>simple&&[0,1,3,4].includes(i)?null:<article className="copy chapter" data-step="" data-on={index===i+1||undefined} key={item.tag} inert={!simple&&index!==i+1}>
     <div className="kicker"><i/><Label>{item.tag}</Label></div>
     <h2>{item.title}<br/><em>{item.em}</em></h2>
@@ -105,7 +118,7 @@ export function Hero({watch}:{watch:()=>void}){
     {simple&&<figure><Still index={i+1}/><figcaption><Label>{item.caption}</Label></figcaption></figure>}
    </article>)}
   </div>
-  {!simple&&<Illustration index={index} wide/>}
+  {!simple&&<Illustration index={index} track={root} film="wide"/>}
  </div>
  {!simple&&<div className="baseline" style={{'--progress':index/5} as CSSProperties}>
   <button className="next" onClick={()=>index===5?document.getElementById('after-journey')?.scrollIntoView():go(index+1)}><ArrowDown/><Label>{index?site.jump:site.scroll}</Label></button>

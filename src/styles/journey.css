@@ -1,7 +1,7 @@
 #main:focus,.directory:focus{outline:0}
 .links a{display:flex;align-items:center}
 .links a[aria-current]:after{transform:scaleX(1)}
-.cinematic{height:300vh}
+.cinematic{height:400vh}
 .cinematic .hero{position:sticky;top:0;height:100vh;min-height:0}
 .cinematic .main-grid{min-height:0;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr)}
 .slides{min-width:0}
