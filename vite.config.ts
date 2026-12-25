@@ -1,0 +1,2 @@
+import { defineConfig } from 'vite'
+export default defineConfig(({isSsrBuild})=>({base:'./',envDir:false,envPrefix:'DIELORE_PUBLIC_',server:{host:'127.0.0.1',cors:false},preview:{host:'127.0.0.1',cors:false,headers:{'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()'}},build:{copyPublicDir:!isSsrBuild,target:'es2022',sourcemap:false}}))

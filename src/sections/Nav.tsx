@@ -1,0 +1,28 @@
+import {tab} from '../components/Links'
+import {useEffect,useRef,useState} from 'react'
+import {ArrowUpRight,Menu,X} from 'lucide-react'
+import {site,href,type Page} from '../content/site'
+import {Brand} from '../components/ui'
+export function Nav({page}:{page:Page}){
+ const [open,setOpen]=useState(false),[solid,setSolid]=useState(false)
+ const toggle=useRef<HTMLButtonElement>(null)
+ useEffect(()=>{
+  const scroll=()=>setSolid(window.scrollY>12)
+  const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&open){setOpen(false);toggle.current?.focus()}}
+  const mq=matchMedia('(min-width: 981px)'),close=()=>setOpen(false)
+  scroll();window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('keydown',key);mq.addEventListener('change',close)
+  return ()=>{window.removeEventListener('scroll',scroll);window.removeEventListener('keydown',key);mq.removeEventListener('change',close)}
+ },[open])
+ useEffect(()=>setOpen(false),[page])
+ return <header className={solid||open?'solid':''}>
+  <nav className="bound" aria-label={site.navigation} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}} onClick={e=>{
+   const a=(e.target as HTMLElement).closest('a')
+   if(a){setOpen(false);if(a.href===location.href)window.dispatchEvent(new Event('dielore-top'))}
+  }}>
+   <Brand/>
+   <div id="links" className={'links '+(open?'opened':'')}>{site.nav.map(([id,text])=><a key={id} {...tab()} href={href(id)} aria-current={id===page?'page':undefined}>{text}</a>)}</div>
+   <a {...tab()} href={href('partner')} className="action nav-action">{site.partners}<ArrowUpRight/></a>
+   <button ref={toggle} className="menu" aria-expanded={open} aria-controls="links" aria-label={open?site.close:site.menu} onClick={()=>{if(!open)requestAnimationFrame(()=>document.querySelector<HTMLAnchorElement>('#links a')?.focus());setOpen(!open)}}>{open?<X/>:<Menu/>}</button>
+  </nav>
+ </header>
+}

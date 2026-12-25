@@ -1,0 +1,9 @@
+@font-face{font-family:Inter;src:url('/fonts/Inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Instrument Serif;src:url('/fonts/InstrumentSerif-Italic.woff2') format('woff2');font-style:italic;font-display:swap}
+@font-face{font-family:JetBrains Mono;src:url('/fonts/JetBrainsMono.woff2') format('woff2');font-display:swap}
+:root{
+ --ink:#0B0F1A;--paper:#F7F4ED;--wafer:#F5F3EE;--white:#fff;
+ --copper:#C8793B;--copper-text:#8F521F;--pass:#19C2A0;--pass-text:#0B7A64;--fail:#b32628;
+ --line:#d6d3c9;--secondary:#494b4e;--radius:5px;--gutter:clamp(24px,6vw,120px);--nav:88px;
+ --ease:cubic-bezier(.2,.75,.18,1)
+}

@@ -1,0 +1,12 @@
+import {createRoot} from 'react-dom/client'
+import {StrictMode} from 'react'
+import './styles/tokens.css'
+import './styles/globals.css'
+import './styles/journey.css'
+import './styles/release.css'
+import './styles/review.css'
+import './styles/links.css'
+import './styles/inspector.css'
+import './styles/trust.css'
+import App from './App'
+createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>)
