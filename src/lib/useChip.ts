@@ -1,8 +1,12 @@
 import {useEffect,type RefObject} from 'react'
 import {asset} from './assets'
 // The chip film: frames of the 3D model, rendered once and packed into one file, so no 3D runs on the visitor's device.
-// File layout: frame count, then (frame number, byte length) pairs, then the WebP pictures, widest spacing first.
+// The file is WebP pictures end to end, widest spacing first. Each one's own header says how long it is.
 const SCENES=5,GAP=24,COARSE=31
+const order=[24,8,4,2,1].reduce<number[]>((all,gap)=>{
+ for(let i=0;i<=SCENES*GAP;i+=gap)if(!all.includes(i))all.push(i)
+ return all
+},[])
 type Net=Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}
 export function progress(el:HTMLElement){
  return Math.min(1,Math.max(0,-el.getBoundingClientRect().top/(el.offsetHeight-window.innerHeight)))
@@ -77,25 +81,20 @@ export function useChip(track:RefObject<HTMLElement|null>,canvas:RefObject<HTMLC
   }
   async function load(){
    if(net?.saveData||/2g/.test(net?.effectiveType??''))return
-   const res=await fetch(asset('chip/'+film+'.bin'),{signal:stop.signal,priority:'low'})
+   const res=await fetch(asset('chip/'+film+'.webp'),{signal:stop.signal,priority:'low'})
    if(!res.ok||!res.body)return
    const reader=res.body.getReader()
-   let held=new Uint8Array(0),list:[number,number][]|null=null
+   let held=new Uint8Array(0),count=0
    for(;;){
     const {done,value}=await reader.read()
     if(done)break
     const next=new Uint8Array(held.length+value.length);next.set(held);next.set(value,held.length);held=next
     const read=new DataView(held.buffer)
     let from=0
-    if(!list){
-     if(held.length<4)continue
-     const n=read.getUint32(0,true)
-     if(held.length<4+n*8)continue
-     list=Array.from({length:n},(_,i)=>[read.getUint32(4+i*8,true),read.getUint32(8+i*8,true)])
-     from=4+n*8
-    }
-    while(list.length&&held.length-from>=list[0][1]){
-     const [k,size]=list.shift()!
+    while(held.length-from>=8){
+     const size=read.getUint32(from+4,true)+8
+     if(held.length-from<size)break
+     const k=order[count++]
      frames.set(k,new Blob([held.slice(from,from+size)],{type:'image/webp'}));from+=size
      if(frames.size===COARSE)wake()
     }
