@@ -1,5 +1,6 @@
 import {useEffect,type RefObject} from 'react'
 import {asset} from './assets'
+import {progress,sceneReader} from './scene'
 // The chip film: frames of the 3D model, rendered once and packed into one file, so no 3D runs on the visitor's device.
 // The file is WebP pictures end to end, widest spacing first. Each one's own header says how long it is.
 const SCENES=5,GAP=24,COARSE=31
@@ -8,9 +9,6 @@ const order=[24,8,4,2,1].reduce<number[]>((all,gap)=>{
  return all
 },[])
 type Net=Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}
-export function progress(el:HTMLElement){
- return Math.min(1,Math.max(0,-el.getBoundingClientRect().top/(el.offsetHeight-window.innerHeight)))
-}
 export function useChip(track:RefObject<HTMLElement|null>,canvas:RefObject<HTMLCanvasElement|null>,film:'wide'|'phone'|null,onScene?:(i:number)=>void){
  useEffect(()=>{
   const el=track.current,view=canvas.current,pen=view?.getContext('2d')
@@ -19,14 +17,15 @@ export function useChip(track:RefObject<HTMLElement|null>,canvas:RefObject<HTMLC
   const net=(navigator as Net).connection
   const frames=new Map<number,Blob>(),ready=new Map<number,ImageBitmap>(),busy=new Set<number>()
   const stop=new AbortController()
-  let at=progress(el)*SCENES*GAP,shown=-1,tick=0,last=0,moved=0,scene=-1
-  // Each scene holds for a moment, and the chip moves between holds.
+  let at=progress(el)*SCENES*GAP,shown=-1,tick=0,last=0,moved=0,scene=-1,want=at
+  const read=sceneReader(SCENES)
+  // The chip follows the scroll, then glides on to the full scene. It never moves against the scroll.
   function goal(now:number){
-   const x=progress(el!)*SCENES,near=Math.round(x)
-   if(near!==scene){scene=near;onScene?.(near)}
-   if(now-moved>140)return near*GAP
-   const f=Math.min(1,Math.max(0,(x%1-.1)/.8))
-   return (Math.floor(x)+f*f*(3-2*f))*GAP
+   const x=progress(el!)*SCENES,{scene:next,way}=read(x)
+   if(next!==scene){scene=next;onScene?.(next)}
+   if(now-moved>140)return want=next*GAP
+   const f=Math.min(1,Math.max(0,(x%1-.1)/.8)),here=(Math.floor(x)+f*f*(3-2*f))*GAP
+   return want=way<0?Math.min(want,here):way?Math.max(want,here):next*GAP
   }
   function nearest(n:number){
    let best=-1
@@ -48,12 +47,12 @@ export function useChip(track:RefObject<HTMLElement|null>,canvas:RefObject<HTMLC
   }
   function draw(){
    if(frames.size<COARSE)return
-   const want=nearest(at)
-   decode(want)
+   decode(nearest(at))
    let best=-1
    for(const k of ready.keys())if(best<0||Math.abs(k-at)<Math.abs(best-at))best=k
    if(best<0)return
-   if(best!==shown){
+   // While moving, a frame that would step back is skipped.
+   if(best!==shown&&(shown<0||(best-shown)*(want-at)>=0)){
     const map=ready.get(best)!
     // Drawn at the exact screen size, because Safari's engine leaves jagged edges when it scales a canvas itself.
     const w=Math.round(Math.min(map.width,view!.clientWidth*devicePixelRatio)),h=Math.round(w*map.height/map.width)
@@ -61,15 +60,14 @@ export function useChip(track:RefObject<HTMLElement|null>,canvas:RefObject<HTMLC
     pen!.imageSmoothingQuality='high'
     pen!.clearRect(0,0,w,h);pen!.drawImage(map,0,0,w,h);shown=best
    }
-   // The first frames start at the size and place of the still picture, so the hand-over doesn't jump.
-   const k=1-Math.min(1,at/14)
-   view!.style.transform=k?`translate(${1.6*k}%,${-1.4*k}%) scale(${1+.035*k})`:''
-   // At the top of the page the sharper still picture stays in place.
-   stage.toggleAttribute('data-chip',at>.5&&Math.abs(best-at)<GAP/2)
+   // At the top of the page the sharper still picture shows. It is the same picture as the first frame.
+   if(stage.hasAttribute('data-chip')?at<=.5&&best<=1:at>.5&&Math.abs(best-at)<3)stage.toggleAttribute('data-chip')
+   // From here on the film alone decides what shows, so no other still can flash in between.
+   if(at<=.5||stage.hasAttribute('data-chip'))stage.setAttribute('data-film','')
   }
   function run(now:number){
    const to=goal(now),dt=Math.min(64,now-last);last=now
-   at+=(to-at)*(1-Math.exp(-dt/85))
+   at+=(to-at)*(1-Math.exp(-dt/(now-moved>140?170:85)))
    if(Math.abs(to-at)<.04)at=to
    draw()
    if(frames.size>=COARSE&&to!==at)for(let i=1;i<4;i++)decode(nearest(at+Math.sign(to-at)*i*2))
@@ -89,10 +87,10 @@ export function useChip(track:RefObject<HTMLElement|null>,canvas:RefObject<HTMLC
     const {done,value}=await reader.read()
     if(done)break
     const next=new Uint8Array(held.length+value.length);next.set(held);next.set(value,held.length);held=next
-    const read=new DataView(held.buffer)
+    const bytes=new DataView(held.buffer)
     let from=0
     while(held.length-from>=8){
-     const size=read.getUint32(from+4,true)+8
+     const size=bytes.getUint32(from+4,true)+8
      if(held.length-from<size)break
      const k=order[count++]
      frames.set(k,new Blob([held.slice(from,from+size)],{type:'image/webp'}));from+=size
@@ -109,6 +107,6 @@ export function useChip(track:RefObject<HTMLElement|null>,canvas:RefObject<HTMLC
   wake()
   window.addEventListener('scroll',wake,{passive:true,signal:stop.signal})
   window.addEventListener('resize',()=>{shown=-1;wake()},{signal:stop.signal})
-  return()=>{stop.abort();cancelAnimationFrame(tick);ready.forEach(map=>map.close());stage.removeAttribute('data-chip')}
+  return()=>{stop.abort();cancelAnimationFrame(tick);ready.forEach(map=>map.close());stage.removeAttribute('data-chip');stage.removeAttribute('data-film')}
  },[track,canvas,film,onScene])
 }

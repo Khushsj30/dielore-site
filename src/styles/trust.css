@@ -104,12 +104,17 @@
 .simple .chapter .still{height:auto}
 
 /* The moving chip. It covers the still pictures only once its frames are ready. */
-.chip{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .16s}
+.chip{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
 .drift,.still{transition:opacity .16s}
 .simple .drift,.simple .chip-hold .still{opacity:0}
 .simple .drift[data-on],.simple .chip-hold .still[data-on]{opacity:1}
 .stage[data-chip] .chip{opacity:1}
-.stage[data-chip] :is(.drift,.still){opacity:0!important}
+.stage[data-chip] :is(.drift,.still,.ground){opacity:0!important}
+.stage[data-film] :is(.drift,.still){transition:none;opacity:0}
+.stage[data-film]:not([data-chip]) .drift{opacity:1!important}
+.simple .chip-hold .stage[data-film] .still{opacity:0}
+.ground{opacity:0;transition:opacity .35s}
+.ground[data-on]{opacity:1}
 .chip-line{display:none}
 @media(prefers-reduced-motion:no-preference){
  .drift{animation:none}
@@ -125,6 +130,3 @@
  .chip-line strong{display:block;margin-top:10px;font-size:clamp(26px,7.4vw,38px);line-height:1.1;letter-spacing:-.035em;font-weight:550}
  .chip-line>div{animation:settle .3s var(--ease)}
 }
-.stage[data-chip] .silicon{--rise:-2.4%}
-.stage[data-chip] .substrate{--rise:-6%}
-.stage[data-chip] .drift img{transition-duration:.22s}

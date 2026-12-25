@@ -7,7 +7,7 @@ import {useMedia,useReducedMotion} from '../lib/useReducedMotion'
 import {useScrollProgress} from '../lib/useScrollProgress'
 import {useChip} from '../lib/useChip'
 import {asset} from '../lib/assets'
-const parts=['shadow','substrate','routing','silicon']
+const parts=['substrate','routing','silicon']
 export function Reading(){return <div className="reading">
  <code>{site.signal}</code><div><span>{site.pass} <strong>0</strong></span><span>{site.fail} <strong>1</strong></span></div>
 </div>}
@@ -34,6 +34,9 @@ function Illustration({index=0,track,film,onScene}:{index?:number;track:RefObjec
  return <figure className={'figure '+(spread&&first?'spread ':'')+(first?'':'chapter-figure')} data-selected={layer}>
  <div className="stage" data-scene={index}>
   <div className="poster-layer" aria-hidden="true">
+  <picture className="ground" data-on={first||undefined}>
+   <source media="(max-width:800px)" srcSet={asset('posters/shadow-sm.webp')}/>
+   <img className="shadow" src={asset('posters/shadow.webp')} alt="" width="1470" height="1260" draggable={false}/></picture>
   <span className="drift" data-on={first||undefined}>{parts.map(part=><picture key={part}>
    <source media="(max-width:800px)" srcSet={asset('posters/'+part+'-sm.webp')}/>
    <img className={part} decoding="sync" fetchPriority={part==='substrate'?'high':'auto'} src={asset('posters/'+part+'.webp')} alt="" width="1470" height="1260" draggable={false}/></picture>)}</span>

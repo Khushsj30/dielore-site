@@ -52,11 +52,11 @@ em{font:italic 400 1.135em/1 'Instrument Serif',serif;letter-spacing:-.027em}
 .drift,.stage img{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .drift{transition:transform .9s var(--ease),scale .9s var(--ease)}
 .stage img{transition:transform 1.04s var(--ease);object-fit:contain}
-.silicon{--rise:-3%}
+.silicon{--rise:0%}
 .routing{--rise:0%}
-.substrate{--rise:1%}
-.shadow{--rise:2%;box-shadow:none}
-.spread .silicon{--rise:-15%}
+.substrate{--rise:0%}
+.shadow{--rise:-3%;box-shadow:none}
+.spread .silicon{--rise:-13%}
 .spread .substrate,.spread .shadow{--rise:9%}
 .stage img{transform:translateY(var(--rise))}
 .leader{position:absolute;top:12%;left:63%;display:flex;align-items:center;gap:10px;transition:opacity .35s;color:#575650}

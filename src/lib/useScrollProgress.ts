@@ -1,3 +1,4 @@
+import {progress,sceneReader} from './scene'
 import {useCallback,useLayoutEffect,useRef,useState,type RefObject} from 'react'
 
 // Scrolling picks a step, and CSS fades between steps. Nothing is tied to the exact scroll position,
@@ -15,7 +16,8 @@ export function useScrollProgress(root:RefObject<HTMLElement|null>,compact:boole
   }
   const last=steps.length-1
   const range=()=>el.offsetHeight-window.innerHeight
-  const sync=()=>setIndex(Math.min(last,Math.max(0,Math.round(-el.getBoundingClientRect().top/range()*last))))
+  const read=sceneReader(last)
+  const sync=()=>setIndex(read(progress(el)*last).scene)
   jump.current=i=>window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top+range()*Math.min(last,Math.max(0,i))/last,behavior:'smooth'})
   sync()
   window.addEventListener('scroll',sync,{passive:true})
