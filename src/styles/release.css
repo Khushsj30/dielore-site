@@ -39,7 +39,7 @@ main{overflow:clip}
 .artifact>.label,.section .label{color:#65594e}
 .test-line,.artifact blockquote,.source,.samples{padding:17px 0;border-block:1px solid #cbc8be}
 .test-line b{color:var(--fail);font-weight:550}
-.artifact blockquote{font:italic clamp(25px,2.3vw,40px)/1.17 'Instrument Serif',serif}
+.artifact blockquote{font:500 clamp(20px,1.7vw,30px)/1.35 Inter,sans-serif}
 .artifact cite{display:block;font:13px 'JetBrains Mono',monospace;margin-top:18px}
 .source pre{white-space:pre-wrap;margin-top:9px}
 .source .label{display:block;margin-top:12px;color:var(--secondary)}
@@ -61,7 +61,7 @@ main{overflow:clip}
 .triptych summary{cursor:pointer;justify-content:space-between;margin-top:8px}
 .triptych details[open] svg{rotate:45deg}
 .triptych details p{font-size:15px;margin:8px 0}
-.pending{margin-top:auto;font:italic clamp(26px,2.4vw,44px) 'Instrument Serif',serif}
+.pending{margin-top:auto;font:500 clamp(26px,2.4vw,44px) Inter,sans-serif}
 .section-tail{margin-top:20px}.section-tail p{font-size:14px;max-width:65%}
 .flow{padding-top:12px}.subpage .flow{padding-top:var(--space)}
 .tools-row{grid-template-columns:repeat(4,1fr);gap:12px}
@@ -74,7 +74,6 @@ main{overflow:clip}
 .vault{width:min(33vw,420px);justify-self:center;aspect-ratio:1.46;display:grid;place-items:center;transform:rotate(-13deg)}
 .outline{width:100%;height:100%;display:grid;place-items:center;border:1px solid #c0b9a9;border-radius:15%;background:#f5f2e9;box-shadow:0 6px 0 #c7c0b3,0 16px 28px #352d2217;transition:transform .65s var(--ease)}
 .outline .outline{width:76%;height:77%;border-radius:13%}
-.vault:hover .outline{transform:translateY(-8px)}
 .seal{padding:17px;border-radius:8px;color:var(--paper);background:var(--ink);transform:rotate(13deg)}
 .seal svg{width:32px;height:32px}
 .tier{width:100%}.tier svg{width:24px;height:24px}
@@ -124,4 +123,4 @@ footer a:hover{text-decoration:underline}
  .demo-route .replay{padding-top:36px}.tier{justify-content:flex-start}
  .console-grid>*{min-width:0}
 }
-@media(prefers-reduced-motion:reduce){.artifact{animation:none}.vault:hover .outline{transform:none}}
+@media(prefers-reduced-motion:reduce){.artifact{animation:none}}

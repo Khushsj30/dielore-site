@@ -8,7 +8,7 @@
 .layer-choices button[aria-pressed=true]:before{content:"";position:absolute;right:100%;top:-1px;width:clamp(32px,5vw,98px);height:1px;background:currentColor}
 .layer-choices button[aria-pressed=true]:after{content:"";position:absolute;right:calc(100% + clamp(32px,5vw,98px));top:-4px;width:7px;height:7px;background:currentColor;box-shadow:0 0 0 2px var(--paper);border-radius:50%}
 .layer-note{position:absolute;top:69%;width:100%;border-top:1px solid #c5c2b9;padding:16px 0;display:grid;grid-template-columns:1fr 2.3fr;gap:18px}
-.layer-note strong{font:italic clamp(24px,2.1vw,38px)/1.1 'Instrument Serif',serif;letter-spacing:-.025em}
+.layer-note strong{font:500 clamp(24px,2.1vw,38px)/1.1 Inter,sans-serif;letter-spacing:-.025em}
 .layer-note p{color:var(--secondary);line-height:1.5;font-size:clamp(14px,1.07vw,18px)}
 .figure.spread figcaption{bottom:0}
 @media(prefers-reduced-motion:no-preference){

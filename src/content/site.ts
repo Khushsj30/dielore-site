@@ -22,11 +22,11 @@ export const site={
  chapters:'Explore the investigation',jump:'Next chapter',previous:'Previous chapter',skipStory:'Skip the animation',start:'Overview',
  synthetic:'Recorded run · bug planted by us',example:'Recorded Ibex runs · bugs planted by us',ctaTitle:'Pilot with us.',see:'Explore the evidence',
  steps:[
- {tag:'The morning after',title:'The regression',em:'is done.',copy:'The log tells you what failed. The waveform tells you when. Which failures share a cause, and where should you look first?',caption:'Wafer · visual metaphor',short:'Context'},
- {tag:'Case 01 · Recorded Ibex runs · bugs planted by us',title:'33 tests',em:'failed.',copy:'Each tile is a failing simulation. We planted 8 bugs in Ibex, one per build, and ran the tests on each. How many separate investigations do you need?',caption:'Ibex · 33 failing simulations',short:'Read'},
- {tag:'Case 01 · Ibex · Recorded grouping',title:'33 failures.',em:'10 groups.',copy:'8 planted bugs became 10 groups. No group mixed two bugs, but failures from the same bug were sometimes split. Choose a group to inspect. The suspected unit is a starting point and can be wrong.',caption:'Ibex · groups by likely cause',short:'Group'},
- {tag:'Case 02 · UART · Recorded run · bug planted by us',title:'Where did it',em:'diverge?',copy:'In this separate loopback example, the baud tick first differs at time 145. Could the transmitter be shifting early?',caption:'UART · transmitter · loopback',short:'Trace'},
- {tag:'UART · Recorded run · bug planted by us',title:'A line you',em:'can check.',copy:'A leading 1 flips the carry bit. Dielore named this line and its second check supported it. We planted the bug, so we know the line is right.',caption:'UART · suspected cause',short:'Inspect'}
+ {tag:'The morning after',title:'The regression',em:'is done.',copy:'Now someone has to work out what broke, and where to look first.',caption:'Wafer · visual metaphor',short:'Context'},
+ {tag:'Recorded runs · bugs planted by us',title:'33 tests',em:'failed.',copy:'That’s not 33 separate problems. We planted 8 bugs, one per build.',caption:'33 failing simulations',short:'Read'},
+ {tag:'Recorded grouping · bugs planted by us',title:'33 failures.',em:'10 groups.',copy:'No group mixed two bugs. Honestly, it’s not perfect: 8 bugs became 10 groups, so some got split.',caption:'Groups by likely cause',short:'Group'},
+ {tag:'Another recorded run · bug planted by us',title:'Where did it',em:'go wrong?',copy:'At time 145, the failing run ticks and the passing run doesn’t. Start there.',caption:'UART · transmitter · loopback',short:'Trace'},
+ {tag:'Same run · bug planted by us',title:'A line you',em:'can check.',copy:'Dielore points to this line, and its second check agrees. We planted the bug, so we know the line is right.',caption:'UART · suspected cause',short:'Inspect'}
  ],
  signal:'uart_tx.tick_baud_q',pass:'Pass',fail:'Fail',file:'uart_tx.sv:39',prefix:'{tick_baud_q, baud_div_q} <=',value:"1'b1",suffix:",baud_div_q} + 5'h1;",
  groupNote:'Select a group by failure count',suspect:'Suspected unit',group:'Group',sample:'Sample test',
@@ -81,8 +81,7 @@ export const review={
  ['Suspected','The leading bit changes the carry. With a four-bit counter, adding one to 01111 produces 10000. Starting at 11111 instead wraps the five-bit result to 00000.'],
  ['Next check','Change only the extension bit. Rerun the same loopback case with the same seed and compare the baud tick, shift timing and received byte. Here the passing run already uses the original bit.']
  ]},
- stage:'In development · Open to pilots',
- runs:'Today’s results call a hosted AI model. A fully on-prem option is in development.',
+ runs:'Still in development. Today’s results call a hosted AI model. A fully on-prem option is in development.',
  film:'Prototype walkthrough · The 33 failures come from 8 bugs we planted, one per build. Today’s results use a hosted model. A fully on-prem option is in development. Pilot environments are agreed individually.',
  details:'How to read this group', clue:'Sample evidence', close:'Close group details',groupTitle:'What to check next',groupText:'The suspected unit drives an early differing signal. The defect could be upstream. Check the other runs for the same divergence before treating them as one bug.',
  single:'Only one run is in this group. Compare the first differing signal with a passing run before assigning a cause.',
@@ -101,12 +100,12 @@ export const review={
  ],
  wave:{observed:'Trace samples',model:'Divider model',sampleNote:'Only these two samples are available. The cycles between them are unknown.',calc:'Calculated from the RTL with the divider enabled at each step. This is a model, not a recorded trace.',cursor:'Divider input',zero:'Leading 0',one:'Leading 1',tick:'Tick',first:'First difference',later:'Four cycles later',intro:'Move the cursor to compare the carry bit for each divider value.',select:'Choose a waveform view',high:'High',low:'Low'},
  inputs:{title:'What Dielore needs',items:['A passing and a failing waveform of the same test, as VCD or FST','The RTL','The specification','The failing check’s message']},
- lab:{label:'Recorded UART run · bug planted by us',title:'What if a clue',em:'is missing?',body:'Remove the waveform and see which conclusions the remaining evidence supports.',more:'Replay demo',
-  heading:'What did we observe?',headingEm:'What do we suspect?',findings:[
-   ['Observed','At t = 145, the failing transmitter sees a baud tick, the pulse that times each bit. The passing transmitter doesn’t.'],
-   ['Suspected','The leading bit in uart_tx.sv:39 changes the carry in the baud divider.'],
-   ['Next check','Change only that bit. Rerun the same case with the same seed, then compare the timing and the received byte.']
-  ],review:'Supported · planted bug',noTrace:'Evidence withheld',conclusion:'The leading bit changes the carry. The passing run has a zero there, and its tick and received byte are correct.'},
+ lab:{label:'Recorded UART run · bug planted by us',title:'Take away the waveform.',em:'See what happens.',body:'If the evidence isn’t there, Dielore says “unconfirmed”. It doesn’t guess.',more:'Replay demo',
+  review:'Supported · planted bug',noTrace:'Evidence withheld',conclusion:'The leading bit changes the carry. The passing run has a zero there, and its tick and received byte are correct.'},
+ briefs:[
+  {label:'Benchmark',title:'Does it actually work?',body:'See what we’ve tested so far, and what those tests don’t prove yet.',link:'View benchmark',to:'bench'},
+  {label:'Your data',title:'Your RTL is your IP.',body:'Today’s hosted model gets whole RTL files. Before a pilot, we agree on where it runs and which model your team approves.',link:'See what gets sent',to:'partner'}
+ ],
  proof:{title:'What we’ve observed.',em:'What we’ll test next.',text:'Can Dielore find a bug we planted, keep unrelated failures apart and say “unconfirmed” when evidence is missing?',out:'View benchmark',
   observed:{label:'Observed on Ibex',title:'33 failures, 10 groups.',body:'Ibex is an open-source RISC-V processor core. We planted 8 bugs in it, one per build, and ran the tests on each. Dielore sorted the 33 failures into 10 groups.',facts:[
    ['What it shows','No group mixed failures from two different bugs.'],
@@ -118,7 +117,7 @@ export const review={
  pilot:{title:'Tell us about a failure that',em:'slowed your team down.',subject:'Let’s talk about a Dielore pilot',
   email:{intro:'Hello team,',open:'I’d like to explore whether Dielore could help with our verification workflow.',flow:'Our current verification flow:',stuck:'Where investigations tend to get stuck:',ask:'Could we discuss what a pilot would involve?',thanks:'Thanks and regards,',name:'[Your name]'},
   open:'Open email draft',direct:'Email us',details:'Add context to your email',send:'Send in your email app. This page doesn’t collect your details.',flow:'Your current verification flow (optional)',optional:'Where do investigations get stuck? (optional)',
-  home:'We’ll start with a conversation and decide together whether a pilot makes sense. No design files needed.',scope:'What a pilot involves',
+  home:'Just describe it, no design files needed. We talk first, then decide together if a pilot makes sense.',scope:'What a pilot involves',
   data:{title:'Where does a pilot run?',points:[
    'Dielore itself runs on your machines and sends nothing to us.',
    'It does send design data to one language model. That includes whole RTL files, sections of the spec, and signal names and values from the waveform. The waveform files themselves stay on your machine.',

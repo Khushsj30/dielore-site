@@ -1,8 +1,8 @@
 import {tab} from '../components/Links'
 import {useEffect,useRef,useState,type CSSProperties,type RefObject} from 'react'
 import {ArrowDown,ArrowRight,ArrowLeft,Play,Layers,Minus,Plus} from 'lucide-react'
-import {Label,Counts} from '../components/ui'
-import {site,href,counts,review} from '../content/site'
+import {Label} from '../components/ui'
+import {site,href,review} from '../content/site'
 import {useMedia,useReducedMotion} from '../lib/useReducedMotion'
 import {useScrollProgress} from '../lib/useScrollProgress'
 import {useChip} from '../lib/useChip'
@@ -58,29 +58,13 @@ function Illustration({index=0,track,film,onScene}:{index?:number;track:RefObjec
  <figcaption>{first?<button className="layer-control" aria-pressed={spread} onClick={explore}><Layers/><Label>{spread?site.assemble:site.explode}</Label>{spread?<Minus/>:<Plus/>}</button>:<Label>{site.steps[index-1].caption}</Label>}</figcaption>
  </figure>
 }
-function Groups(){
- const [pick,select]=useState(0)
- const dialog=useRef<HTMLDialogElement>(null)
- return <div className="counts"><Label>{site.groupNote}</Label>
- <div>{counts.map((n,j)=><button key={j} onClick={()=>select(j)} aria-pressed={pick===j} aria-label={site.group+' '+(j+1)+', '+n} title={site.samples[j][0]}>{n}</button>)}</div>
- <dl aria-live="polite"><div><dt>{site.sample}</dt><dd>{site.samples[pick][0]}</dd></div>
- <div><dt>{site.suspect}</dt><dd>{site.samples[pick][1]}</dd></div></dl>
- <button className="inline-link group-more" onClick={()=>dialog.current?.showModal()}>{review.details}<ArrowRight/></button>
- <dialog ref={dialog} className="group-dialog" aria-labelledby="group-name" data-lenis-prevent="" onClick={e=>{if(e.target===dialog.current)dialog.current?.close()}}>
- <div className="sheet"><Label>{site.example} · {site.group} {pick+1}</Label>
- <h2 id="group-name">{site.samples[pick][0]}</h2>
- <code>{site.samples[pick][1]}</code><p>{review.groupNotes[pick]}</p>
- <Label>{review.groupTitle}</Label><p>{counts[pick]===1?review.single:review.groupText}</p>
- {(pick===0||pick===4||pick===1||pick===7)&&<p>{review.same}</p>}
- <button className="action" onClick={()=>dialog.current?.close()}>{review.close}</button></div></dialog></div>
-}
 // On phones the chip stays on screen for a short stretch and moves through the same five scenes.
 function PhoneChip({film}:{film:'phone'|null}){
  const track=useRef<HTMLDivElement>(null),[scene,setScene]=useState(0)
  const step=site.steps[scene-1]
  return <div className="chip-run" ref={track}><div className="chip-hold">
   <Illustration index={scene} track={track} film={film} onScene={setScene}/>
-  <div className="chip-line">{step&&<div key={scene}><Label>{step.tag}</Label><strong>{step.title} {step.em}</strong></div>}</div>
+  <div className="chip-line">{step&&<div key={scene}><Label>{step.tag}</Label><strong>{step.title} {step.em}</strong><p>{step.copy}</p></div>}</div>
  </div></div>
 }
 export function Hero({watch}:{watch:()=>void}){
@@ -107,16 +91,13 @@ export function Hero({watch}:{watch:()=>void}){
      <button className="action" onClick={watch}><Play fill="currentColor"/>{site.watch}</button>
      <a className="inline-link hero-pilot" {...tab()} href={href('partner')}>{site.cta}<ArrowRight/></a>
     </div>
-    <small className="stage-note"><strong>{review.stage}</strong><br/>{review.runs}</small>
-    <div className="proof"><Label>{site.proof.label}</Label><Counts/>
-     <small>{site.proof.text} <a {...tab()} href={href('bench')}>{site.proof.link}</a></small></div>
+    <small className="stage-note">{review.runs}</small>
    </div>
    {simple&&<PhoneChip film={compact&&!reduced?'phone':null}/>}
    {site.steps.map((item,i)=>simple&&[0,1,3,4].includes(i)?null:<article className="copy chapter" data-step="" data-on={index===i+1||undefined} key={item.tag} inert={!simple&&index!==i+1}>
     <div className="kicker"><i/><Label>{item.tag}</Label></div>
     <h2>{item.title}<br/><em>{item.em}</em></h2>
     <p>{item.copy}</p>
-    {i===2&&<Groups/>}
     {i===3&&<Reading/>}{i===4&&<><RTL/><a className="inline-link" {...tab()} href={href('how')}>{site.see}<ArrowRight/></a></>}
     {simple&&<figure><Still index={i+1}/><figcaption><Label>{item.caption}</Label></figcaption></figure>}
    </article>)}

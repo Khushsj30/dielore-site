@@ -43,7 +43,7 @@ with sync_playwright() as pw:
    plain.goto(base+slug+('/' if slug else ''))
    assert words in plain.locator('#root').inner_text(),slug
    if not slug:
-    box=plain.locator('.proof:visible').bounding_box()
+    box=plain.locator('.stage-note:visible').bounding_box()
     assert box['y']+box['height']<812,box
     plain.screenshot(path='tools/no-script-mobile.jpg',type='jpeg',quality=90)
  goto('')
@@ -51,7 +51,7 @@ with sync_playwright() as pw:
  if not offline:
   for w,h in [(1280,640),(1280,720),(1380,846),(1920,1000)]:
    size(w,h);p.wait_for_timeout(500)
-   proof=p.locator('.proof').bounding_box();bar=p.locator('.baseline').bounding_box();title=p.locator('.copy .kicker').first.bounding_box()
+   proof=p.locator('.stage-note').bounding_box();bar=p.locator('.baseline').bounding_box();title=p.locator('.copy .kicker').first.bounding_box()
    if proof['y']+proof['height']>bar['y'] or title['y']<p.locator('header').bounding_box()['height']:errors.append(['hero overlap',w,h,proof,title['y'],bar['y']])
    p.screenshot(path='tools/hero-%d-%d.jpg'%(w,h),type='jpeg',quality=80)
   size(1380,846)
@@ -67,12 +67,6 @@ with sync_playwright() as pw:
  if not offline:
   p.locator('.rail button').nth(3).click();p.wait_for_timeout(1400)
   snap('stack')
- click('.group-more')
- assert 'pop_fifo' in p.locator('dialog.group-dialog[open]').inner_text()
- snap('reason')
- p.keyboard.press('Escape')
- p.locator('.counts button').nth(8).click()
- assert 'load_store_unit' in p.locator('.counts dd').last.inner_text()
  p.locator('.lab').scroll_into_view_if_needed()
  p.locator('.modes button').last.click()
  p.locator('input[type=range]').press('End')
@@ -93,6 +87,13 @@ with sync_playwright() as pw:
    click('summary');p.fill('input[name=email]','invalid');assert p.locator('input:invalid').count()==1
    assert all(words in p.locator('.where').inner_text() for words in ['hosted model','whole RTL files','saved in full'])
   if name=='open-source':assert 'What we’re building for.' in p.locator('h1').inner_text().replace('\n',' ')
+  if name=='benchmark':
+   click('.group-more')
+   assert 'pop_fifo' in p.locator('dialog.group-dialog[open]').inner_text()
+   snap('reason')
+   p.keyboard.press('Escape')
+   p.locator('.counts button').nth(8).click()
+   assert 'load_store_unit' in p.locator('.counts dd').last.inner_text()
   if name=='benchmark':assert p.locator('main .pending').count()==1 and p.locator('.observed').bounding_box()['y']<p.locator('.planned').bounding_box()['y']
  size(390)
  p.emulate_media(reduced_motion='reduce')

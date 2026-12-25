@@ -48,7 +48,7 @@
 .signature p{margin-top:5px;font-size:14px}
 .long-note>div:last-child{max-width:680px}
 .long-note>div:last-child p{font-size:clamp(17px,1.3vw,21px);line-height:1.66}
-.long-note>div:last-child .pull{font:italic clamp(32px,3.2vw,54px)/1.1 'Instrument Serif',serif;letter-spacing:-.025em;color:var(--ink)}
+.long-note>div:last-child .pull{font:500 clamp(32px,3.2vw,54px)/1.1 Inter,sans-serif;letter-spacing:-.025em;color:var(--ink)}
 .long-note .principle{border-left:2px solid var(--copper);padding:4px 0 4px 22px;font-weight:600;color:var(--ink)}
 .long-note h1{margin:14px 0 34px}
 .long-note .action,.pilot-page .action{margin-top:28px}
@@ -117,6 +117,6 @@ body:has(.group-dialog[open]){overflow:hidden}
  .long-note .signature p{font-size:13px}
  .bench .pending{margin-top:20px}
  .bench .triptych{margin-top:22px}
- .lab .section .clause p{font:italic 26px/1.16 'Instrument Serif',serif}
+ .lab .section .clause p{font:500 20px/1.35 Inter,sans-serif}
  .invitation .action{gap:14px}
 }

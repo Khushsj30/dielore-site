@@ -17,7 +17,7 @@ export function useChip(track:RefObject<HTMLElement|null>,canvas:RefObject<HTMLC
   const net=(navigator as Net).connection
   const frames=new Map<number,Blob>(),ready=new Map<number,ImageBitmap>(),busy=new Set<number>()
   const stop=new AbortController()
-  let at=progress(el)*SCENES*GAP,shown=-1,tick=0,last=0,moved=0,scene=-1,want=at
+  let at=progress(el)*SCENES*GAP,shown=-1,tick=0,last=0,moved=0,scene=-1,want=at,speed=0
   const read=sceneReader(SCENES)
   // The chip follows the scroll, then glides on to the full scene. It never moves against the scroll.
   function goal(now:number){
@@ -48,17 +48,30 @@ export function useChip(track:RefObject<HTMLElement|null>,canvas:RefObject<HTMLC
   function draw(){
    if(frames.size<COARSE)return
    decode(nearest(at))
-   let best=-1
-   for(const k of ready.keys())if(best<0||Math.abs(k-at)<Math.abs(best-at))best=k
-   if(best<0)return
+   let low=-1,high=-1
+   for(const k of ready.keys()){
+    if(k<=at&&k>low)low=k
+    if(k>=at&&(high<0||k<high))high=k
+   }
+   if(low<0&&high<0)return
+   // Between two frames, one melts into the other, so slow motion stays smooth.
+   const mix=low>=0&&high>low&&high-low<=4
+   const best=mix?at:low<0||(high>=0&&high-at<at-low)?high:low
    // While moving, a frame that would step back is skipped.
    if(best!==shown&&(shown<0||(best-shown)*(want-at)>=0)){
-    const map=ready.get(best)!
+    const map=ready.get(mix?low:best)!
     // Drawn at the exact screen size, because Safari's engine leaves jagged edges when it scales a canvas itself.
     const w=Math.round(Math.min(map.width,view!.clientWidth*devicePixelRatio)),h=Math.round(w*map.height/map.width)
     if(view!.width!==w||view!.height!==h){view!.width=w;view!.height=h}
+    const part=mix?(at-low)/(high-low):0
     pen!.imageSmoothingQuality='high'
-    pen!.clearRect(0,0,w,h);pen!.drawImage(map,0,0,w,h);shown=best
+    pen!.clearRect(0,0,w,h)
+    pen!.globalAlpha=1-part;pen!.drawImage(map,0,0,w,h)
+    if(part){
+     pen!.globalCompositeOperation='lighter';pen!.globalAlpha=part;pen!.drawImage(ready.get(high)!,0,0,w,h)
+     pen!.globalCompositeOperation='source-over'
+    }
+    shown=best
    }
    // At the top of the page the sharper still picture shows. It is the same picture as the first frame.
    if(stage.hasAttribute('data-chip')?at<=.5&&best<=1:at>.5&&Math.abs(best-at)<3)stage.toggleAttribute('data-chip')
@@ -67,8 +80,11 @@ export function useChip(track:RefObject<HTMLElement|null>,canvas:RefObject<HTMLC
   }
   function run(now:number){
    const to=goal(now),dt=Math.min(64,now-last);last=now
-   at+=(to-at)*(1-Math.exp(-dt/(now-moved>140?170:85)))
-   if(Math.abs(to-at)<.04)at=to
+   // Soft start, steady middle, soft stop: about a second and a half per scene, quicker over a long scroll.
+   const gap=to-at,top=Math.max(20,Math.abs(gap)*1.1)
+   speed+=(Math.sign(gap)*Math.min(top,Math.abs(gap)*5)-speed)*(1-Math.exp(-dt/160))
+   const next=at+speed*dt/1000
+   if(Math.abs(gap)<.04||(to-next)*gap<=0){at=to;speed=0}else at=next
    draw()
    if(frames.size>=COARSE&&to!==at)for(let i=1;i<4;i++)decode(nearest(at+Math.sign(to-at)*i*2))
    tick=at===to&&now-moved>140?0:requestAnimationFrame(run)

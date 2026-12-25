@@ -1,6 +1,6 @@
 // Which scene a scroll position belongs to. A short scroll is enough to reach the next scene, and only
 // scrolling back brings the last one back, so stopping halfway never undoes a scroll.
-const NUDGE=.18
+const NUDGE=.12
 export function sceneReader(last:number){
  let way=0,far=-1,scene=0
  return (x:number)=>{
