@@ -9,7 +9,7 @@ export const site={
  label:'The context layer for chip verification',
  // The opening matches the launch video, except that it says the bug "likely" is there.
  heading:['Chip teams can lose days','chasing','one failing test.'],
- sub:'Point Dielore at it. It shows you where the bug likely is, along with the spec, waveform and RTL line to check. It’s built to run on your machines. When it isn’t sure, it should say “unconfirmed”. It can still get things wrong.',
+ sub:'Point Dielore at it. It shows you where the bug likely is, along with the spec, waveform and RTL line to check. It’s built to run on your machines. When the evidence falls short, Dielore says “unconfirmed”. It can still get things wrong.',
  proof:{label:'Open-source Ibex CPU · bugs planted by us',items:[['8','planted bugs'],['33','failed test runs'],['10','groups']],text:'No group mixed two bugs. Failures from the same bug were sometimes split.',link:'See what this shows'},
  scroll:'Follow the investigation',assemble:'Close chip layers',explode:'Explore chip layers',toggle:'Explore chip layers',
  die:'Illustrative semiconductor package with a silicon die, metal routing and ceramic substrate.',
