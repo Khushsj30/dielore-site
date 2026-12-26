@@ -2,7 +2,9 @@ import {Component,Suspense,lazy,useCallback,useEffect,useRef,useState,type Mouse
 import {ArrowDown,ArrowRight,ArrowLeft,Play,Layers,Minus,Plus} from 'lucide-react'
 import {Label} from '../components/ui'
 import {site,review,release,href} from '../content/site'
-import {useMedia,useReducedMotion} from '../lib/useReducedMotion'
+import {useReducedMotion} from '../lib/useReducedMotion'
+import {useCompact} from '../lib/useCompact'
+import {plain} from '../content/plain'
 import {useScrollProgress} from '../lib/useScrollProgress'
 import {quality,type Quality,type Rig} from '../lib/quality'
 import {asset} from '../lib/assets'
@@ -12,14 +14,6 @@ class Guard extends Component<{children:ReactNode;failed:()=>void}>{
  static getDerivedStateFromError(){return {error:true}}
  componentDidCatch(){this.props.failed()}
  render(){return this.state.error?null:this.props.children}
-}
-// Phones and tablets get the swipe story. Laptops always scroll, also in a small window or with a touch screen,
-// which can report itself as touch-first. Keep this in step with .static-wide in trust.css.
-const laptop=typeof navigator!=='undefined'&&/Windows NT|CrOS/.test(navigator.userAgent)
-const NARROW='(max-width:540px)',TOUCH='(hover:none) and (pointer:coarse)',MOUSE='(any-pointer:fine)'
-function useCompact(){
- const narrow=useMedia(NARROW),touch=useMedia(TOUCH),mouse=useMedia(MOUSE)
- return narrow||touch&&!mouse&&!laptop
 }
 const parts=['substrate','routing','silicon']
 export function Reading(){return <div className="reading">
@@ -156,6 +150,7 @@ export function Hero({watch}:{watch:()=>void}){
     <p>{site.sub}</p>
     <div className="actions">
      {release.film?<button className="action" onClick={watch}><Play fill="currentColor"/>{site.watch}</button>:<a className="action" href={href('film')}>{site.tryDemo}<ArrowRight/></a>}
+     <a className="inline-link newcomer" href={'#'+plain.id} onClick={e=>{e.preventDefault();const el=document.getElementById(plain.id);el?.scrollIntoView({behavior:'instant'});el?.focus({preventScroll:true})}}>{plain.link}<ArrowDown/></a>
     </div>
     <small className="stage-note">{review.runs}</small>
    </div>

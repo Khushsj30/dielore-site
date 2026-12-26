@@ -8,5 +8,6 @@ import './styles/review.css'
 import './styles/links.css'
 import './styles/inspector.css'
 import './styles/trust.css'
+import './styles/plain.css'
 import App from './App'
 createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>)

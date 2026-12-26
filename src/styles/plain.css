@@ -1,0 +1,87 @@
+/* In plain words: a night city on a chip. */
+.plain{background:var(--ink);color:var(--paper);outline:0;scroll-margin-top:0}
+.plain .label{color:#cfd1d6}
+.plain h2{font-size:var(--t7);font-weight:540;letter-spacing:-.057em;line-height:1.04;text-wrap:balance}
+.plain h2 em{font:italic 400 1.135em/1 'Instrument Serif',serif;letter-spacing:-.027em}
+.plain p{margin-top:20px;max-width:27em;font-size:var(--t4);line-height:1.55;color:#cfd1d6;text-wrap:pretty}
+.plain :focus-visible{outline-color:var(--paper)}
+.why{margin-top:26px;max-width:480px;border-bottom:1px solid #3a4150}
+.why>div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #3a4150;font-size:var(--t3)}
+.why dd{color:#e3a76f}
+.plain .pager button{border-color:#555b69}
+.plain .pager .onwards{min-width:128px;padding-inline:18px;background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.plain .dots i{background:#565c6a}.plain .dots i[data-on]{background:var(--copper)}
+
+.by-scroll .plain-run{height:260vh}
+.by-scroll .plain-view{position:sticky;top:0;height:100vh;min-height:430px;padding-top:var(--nav);overflow:hidden}
+.by-scroll .plain-grid{height:100%;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-rows:auto 1fr auto;column-gap:3vw;padding-block:clamp(16px,4vh,48px)}
+.by-scroll .city{grid-column:2;grid-row:1/-1;align-self:center;width:112%;max-height:100%}
+.plain-words{grid-column:1;grid-row:2;display:grid;align-items:center;position:relative;z-index:1}
+.plain-words article{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .3s,transform .4s var(--ease),visibility 0s .3s}
+.plain-words article[data-on]{opacity:1;visibility:visible;transform:none;transition:opacity .35s .15s,transform .5s .15s var(--ease)}
+.by-scroll .pager{grid-column:1;grid-row:3;justify-content:flex-start;margin:0}
+.by-scroll>.plain-run .label{grid-column:1;grid-row:1}
+
+.by-card .plain-grid{padding-block:44px 40px}
+.by-card .city{display:block;width:calc(100% + 2*var(--gutter));max-width:none;margin:6px calc(-1*var(--gutter)) 0}
+.by-card .plain-grid{display:flex;flex-direction:column}
+.by-card .pager{order:3;margin-block:0 16px}
+.by-card .cards{order:4}
+.by-card .cards p{color:#cfd1d6}
+.by-card .cards h2{font-size:var(--t6)}
+.by-card .cards p{margin-top:12px}
+.by-card .why{margin-top:14px}.by-card .why>div{padding-block:8px}
+@media(min-width:801px){
+ .by-card .plain-grid{max-width:760px}
+ .by-card .city{width:100%;margin-inline:0}
+}
+
+/* The drawing */
+.city{overflow:hidden;--sides:linear-gradient(90deg,transparent,#000 13%);--ends:linear-gradient(transparent,#000 12%,#000 86%,transparent);mask-image:var(--sides),var(--ends);mask-composite:intersect}
+.by-card .city{--sides:linear-gradient(#000,#000)}
+.camera{transform:translate(500px,345px) scale(var(--zoom,1)) translate(-500px,-345px)}
+.city[data-step="1"] .camera{--zoom:1.75}.city[data-step="4"] .camera{--zoom:1.6}
+.city[data-step="1"] .camera,.city[data-step="4"] .camera{transform:translate(500px,360px) scale(var(--zoom)) translate(var(--bx),var(--by))}
+.city[data-step="2"] .camera{--zoom:1.12}
+.slab{fill:#1a2130}.slab-left{fill:#111723}.slab-right{fill:#0e131d}
+.pin path{fill:#a5662f}.pin path+path{fill:#8a5226}
+.road{fill:#2b3345}.lane{fill:none;stroke:#4c566c;stroke-width:1.2;stroke-dasharray:7 8}
+.building .top{fill:#4a5670}.building .left{fill:#354059}.building .right{fill:#283147}
+.window{fill:#222a3c}.window[data-lit]{fill:#e8b679}
+.car .top{fill:#f2ece0}.car .left{fill:#cfc6b4}.car .right{fill:#ada492}
+.tint-1 .top{fill:#e39a5a}.tint-1 .left{fill:#b87037}.tint-1 .right{fill:#935526}
+.tint-2 .top{fill:#a9b6cf}.tint-2 .left{fill:#7d8ba8}.tint-2 .right{fill:#65728d}
+.pole{stroke:#8b94a8;stroke-width:2;fill:none}
+.lamp{--light:#2ad6b3}
+.bulb{fill:var(--light)}.glow{fill:var(--light);opacity:.24}
+.stuck{fill:#d8393d;opacity:0}
+.queue,.look,.pointer{opacity:0}
+.city:not([data-step="0"]) .bad{--light:#ff4b4f}
+.city:is([data-step="2"],[data-step="3"],[data-step="4"]) .caught{--light:#ff4b4f}
+.city:not([data-step="0"]) .early{opacity:1}
+.city:is([data-step="2"],[data-step="3"],[data-step="4"]) .queue{opacity:1}
+.city:not([data-step="0"]) .flow{opacity:0}
+.city:is([data-step="2"],[data-step="3"]) .stuck{opacity:.42}
+.city[data-step="4"] .town{opacity:.4}
+.city[data-step="4"] .pointer{opacity:1}
+.look{fill:none;stroke:#fff;stroke-width:3}
+.city[data-step="3"] .look{opacity:.5}
+.pointer :is(circle,path){fill:none;stroke:#e39a5a;stroke-width:3}
+.pointer rect{fill:#e39a5a}.pointer text{font:600 19px Inter,sans-serif;letter-spacing:-.02em;fill:var(--ink)}
+.moving{transform:translate(var(--x0),var(--y0))}
+@media(prefers-reduced-motion:reduce){.moving{transform:translate(calc((var(--x0) + var(--x1))/2),calc((var(--y0) + var(--y1))/2))}}
+@media(prefers-reduced-motion:no-preference){
+ .camera{transition:transform 1s var(--ease)}
+ .town,.flow,.stuck,.pointer,.bulb,.glow{transition:opacity .5s,fill .4s}
+ .queue{transition:opacity .25s var(--wait)}
+ .late{transition-delay:.5s}.pointer{transition-delay:.45s}
+ .moving{animation:drive 10s linear infinite paused}
+ .seen .moving{animation-play-state:running}
+ .seen .city:not([data-step="0"]) .bad .glow{animation:throb 1.1s ease-in-out infinite alternate}
+ .seen .city[data-step="3"] .look{opacity:0;animation:look 4s infinite}
+}
+@keyframes drive{0%{transform:translate(var(--x0),var(--y0));opacity:0}6%,94%{opacity:1}to{transform:translate(var(--x1),var(--y1));opacity:0}}
+@keyframes throb{to{opacity:.6}}
+@keyframes look{0%{opacity:0}4%,18%{opacity:1}23%,to{opacity:0}}
+.newcomer{color:var(--ink)}
+@media(max-width:800px){.actions:has(.newcomer){gap:4px 18px}}
