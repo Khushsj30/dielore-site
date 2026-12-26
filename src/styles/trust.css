@@ -210,3 +210,4 @@
 }
 @media(max-width:800px) and (max-height:680px){.cinematic .layer-note{display:none}}
 .figure .hint{white-space:nowrap}
+.tools-next{margin-top:clamp(24px,2.6vw,44px);font-size:var(--t4);line-height:1.5;max-width:44em}.tools-next .inline-link{font-size:inherit;margin:0;white-space:nowrap}
