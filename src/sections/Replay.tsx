@@ -7,9 +7,9 @@ import {Label} from '../components/ui'
 import {useReducedMotion} from '../lib/useReducedMotion'
 const r=release.replay
 export function Film(){
- return <><div className="film-disclosure">{review.film}</div><video aria-label={site.filmTitle} autoPlay playsInline controls preload="metadata" poster={asset('film-poster.webp')} src={asset('dielore-v6.mp4')}>
- <track kind="captions" src={asset('dielore-v6.vtt')} srcLang="en" label={site.captions}/>
- <a href={asset('dielore-v6.mp4')}>{site.fallback}</a></video></>
+ return <><div className="film-disclosure">{review.film}</div><video aria-label={site.filmTitle} autoPlay playsInline controls preload="metadata" poster={asset('film-poster-v7.webp')} src={asset('dielore-v7.mp4')}>
+ <track kind="captions" src={asset('dielore-v7.vtt')} srcLang="en" label={site.captions}/>
+ <a href={asset('dielore-v7.mp4')}>{site.fallback}</a></video></>
 }
 
 function Evidence({at}:{at:number}){

@@ -2,7 +2,7 @@ WEBVTT
 
 1
 00:00:00.360 --> 00:00:03.470
-Chip teams lose days chasing one failing test.
+Chip teams can lose days chasing one failing test.
 
 2
 00:00:03.720 --> 00:00:07.390
@@ -50,7 +50,7 @@ Not enough evidence?
 
 13
 00:00:31.690 --> 00:00:34.730
-When it isn't sure, it says unconfirmed.
+When it isn't sure, it's built to say unconfirmed.
 
 14
 00:00:35.980 --> 00:00:38.080
