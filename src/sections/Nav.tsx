@@ -5,6 +5,7 @@ import {site,href,type Page} from '../content/site'
 import {Brand} from '../components/ui'
 export function Nav({page}:{page:Page}){
  const [open,setOpen]=useState(false),[solid,setSolid]=useState(false)
+ const bar=useRef<HTMLElement>(null)
  const line=useRef<HTMLSpanElement>(null)
  const toggle=useRef<HTMLButtonElement>(null)
  useEffect(()=>{
@@ -19,8 +20,16 @@ export function Nav({page}:{page:Page}){
   return ()=>{window.removeEventListener('scroll',scroll);window.removeEventListener('keydown',key);mq.removeEventListener('change',close)}
  },[open])
  useEffect(()=>setOpen(false),[page])
+ // A press outside closes the menu. Losing focus alone must not: iPhones drop it when a link is tapped,
+ // and the menu would vanish before the tap reached the link.
+ useEffect(()=>{
+  if(!open)return
+  const press=(e:PointerEvent)=>{if(!bar.current?.contains(e.target as Node))setOpen(false)}
+  document.addEventListener('pointerdown',press)
+  return()=>document.removeEventListener('pointerdown',press)
+ },[open])
  return <header className={solid||open?'solid':''}>
-  <nav className="bound" aria-label={site.navigation} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}} onClick={e=>{
+  <nav className="bound" aria-label={site.navigation} ref={bar} onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))setOpen(false)}} onClick={e=>{
    const a=(e.target as HTMLElement).closest('a')
    if(a){setOpen(false);if(a.href===location.href)window.dispatchEvent(new Event('dielore-top'))}
   }}>

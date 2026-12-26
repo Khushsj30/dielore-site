@@ -136,6 +136,13 @@ with sync_playwright() as pw:
    touch.locator('.forward').tap();touch.wait_for_timeout(900)
    assert touch.locator('.stage').get_attribute('data-scene')==str(i+1)
    assert touch.locator('.forward').bounding_box()['y']>touch.locator('.stage').bounding_box()['y']>0
+  # Every menu link opens its page, also when the tap takes focus away first, as iPhones do.
+  for i in range(5):
+   touch.goto(base);touch.locator('.menu').tap();touch.wait_for_timeout(200)
+   touch.evaluate("document.querySelector('#links').addEventListener('touchstart',()=>document.activeElement.blur(),true)")
+   link=touch.locator('#links a').nth(i);target=link.evaluate('a=>a.href');link.tap();touch.wait_for_url(target)
+  touch.goto(base);touch.locator('.menu').tap();touch.locator('.links.opened').wait_for()
+  touch.touchscreen.tap(200,700);touch.wait_for_timeout(200);assert not touch.locator('.links.opened').count()
   touch.close()
  # Links stay in this tab, and Back returns to the same place.
  assert p.locator('a[target]').count()==0
