@@ -35,8 +35,8 @@ export function Flow(){
  return <>
  <section className="flow section bound">
  <div className="section-intro"><div><Label>{f.label}</Label><h1>{f.headline} <em>{f.em}</em></h1></div><p>{f.body}</p></div>
- <div className="tools-row">{site.open.items.map(([name,desc])=><article key={name}><code>{name}</code><p>{desc}</p><Label>{site.open.status}</Label></article>)}
- <article><code>{f.commercial}</code><p>{f.commercialNote}</p><Label>{site.open.planned}</Label></article></div>
+ <div className="tools-row">{site.open.items.map(([name,desc])=><article key={name}><code>{name}</code><p>{desc}</p></article>)}</div>
+ <p className="tools-next">{f.next} <a className="inline-link" href={mail(f.askSubject)}>{f.ask}<ArrowRight/></a></p>
  </section>
  <section className="safe"><div className="section bound">
  <div><Label>{f.safety}</Label><h2>{f.title} <em>{f.ending}</em></h2><p>{f.description}</p><p>{f.planned}</p></div>

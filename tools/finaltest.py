@@ -39,7 +39,7 @@ with sync_playwright() as pw:
  if not offline:
   # Every page must be readable on a phone before any script runs.
   plain=b.new_context(java_script_enabled=False,viewport={'width':375,'height':812}).new_page()
-  for slug,words in {'':'Point Dielore at it','how-it-works':'From one signal','demo':'See the evidence','benchmark':'What it doesn’t show','open-source':'What we’re','founder':'Hi, I’m Khush','design-partners':'Where does a pilot run?'}.items():
+  for slug,words in {'':'Point Dielore at it','how-it-works':'From one signal','demo':'See the evidence','benchmark':'What it doesn’t show','open-source':'What Dielore reads','founder':'Hi, I’m Khush','design-partners':'Where does a pilot run?'}.items():
    plain.goto(base+slug+('/' if slug else ''))
    assert words in plain.locator('#root').inner_text(),slug
    if not slug:
@@ -93,7 +93,7 @@ with sync_playwright() as pw:
    assert body.startswith('Hello team,') and 'Our current verification flow:' in body and '[Your name]' in body and 'Phone' not in body
    click('summary');p.fill('input[name=email]','invalid');assert p.locator('input:invalid').count()==1
    assert all(words in p.locator('.where').inner_text() for words in ['hosted model','whole RTL files','saved in full'])
-  if name=='open-source':assert 'What we’re building for.' in p.locator('h1').inner_text().replace('\n',' ')
+  if name=='open-source':assert 'What Dielore reads today.' in p.locator('h1').inner_text().replace('\n',' ')
   if name=='benchmark':
    click('.group-more')
    assert 'pop_fifo' in p.locator('dialog.group-dialog[open]').inner_text()
