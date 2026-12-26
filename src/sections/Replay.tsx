@@ -1,15 +1,27 @@
 import {Samples} from './Wave'
-import {useEffect,useState} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {ArrowRight,ChevronLeft,ChevronRight,Play,Pause,RotateCcw,SquareTerminal,Film as FilmIcon} from 'lucide-react'
 import {site,release,href,review} from '../content/site'
 import {asset} from '../lib/assets'
 import {Label} from '../components/ui'
+import {useFilmReady} from '../lib/useFilmReady'
 import {useReducedMotion} from '../lib/useReducedMotion'
 const r=release.replay
-export function Film(){
- return <><div className="film-disclosure">{review.film}</div><video aria-label={site.filmTitle} autoPlay playsInline controls preload="metadata" poster={asset('film-poster-v7.webp')} src={asset('dielore-v7.mp4')}>
+/** The player stays mounted while closed, so the poster and the first seconds are already here when someone clicks. */
+export function Film({active}:{active:boolean}){
+ const ref=useRef<HTMLVideoElement>(null)
+ const [src]=useState(()=>asset(Math.min(window.innerWidth,window.innerHeight)<=600?'dielore-v7-phone.mp4':'dielore-v7.mp4'))
+ const [saver]=useState(()=>Boolean((navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData))
+ useLayoutEffect(()=>{
+  const v=ref.current!
+  if(!active)return
+  // Runs inside the click, which is what lets phones play with sound.
+  v.play().catch(()=>{})
+  return ()=>{v.pause();v.currentTime=0}
+ },[active])
+ return <><div className="film-disclosure">{review.film}</div><video ref={ref} aria-label={site.filmTitle} playsInline controls preload={saver?'none':'auto'} poster={asset('film-poster-v7.webp')} src={src}>
  <track kind="captions" src={asset('dielore-v7.vtt')} srcLang="en" label={site.captions}/>
- <a href={asset('dielore-v7.mp4')}>{site.fallback}</a></video></>
+ <a href={src}>{site.fallback}</a></video></>
 }
 
 function Evidence({at}:{at:number}){
@@ -71,13 +83,15 @@ function Console(){
  </div>
 }
 export function Replay({standalone=false}:{standalone?:boolean}){
+ const ready=useFilmReady(release.film)
  const [movie,set]=useState(false),Title=standalone?'h1':'h2'
  return <section id="after-journey" tabIndex={-1} className="replay">
   <div className="bound">
    <div className="split-title"><div><Label>{r.tag}</Label><Title>{r.title} <em>{r.em}</em></Title></div>
     {release.film&&<button className="switcher" onClick={()=>set(!movie)}>{movie?<SquareTerminal/>:<FilmIcon/>}{movie?r.back:r.film}</button>}</div>
    <div className="replay-note"><Label>{movie?r.clip:site.synthetic}</Label><p>{movie?site.film.description:r.context}</p></div>
-   {movie?<div className="screen"><Film/></div>:<Console/>}
+   {(movie||ready)&&<div className="screen" hidden={!movie}><Film active={movie}/></div>}
+   {!movie&&<Console/>}
    <div className="under-console"><p>{movie?site.unknown:r.caveat}</p></div>
   </div>
  </section>
