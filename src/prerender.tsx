@@ -4,7 +4,7 @@ import {Hero} from './sections/Hero'
 // Runs in Node during the build. Each page ships as readable HTML, so text shows before any script loads.
 // The home page opens in one of two layouts, so both go into the file and CSS shows the right one.
 function hero(wide:boolean){
- Object.assign(globalThis,{matchMedia:()=>({matches:!wide,addEventListener(){},removeEventListener(){}})})
+ Object.assign(globalThis,{matchMedia:(q:string)=>({matches:!wide&&!q.includes('fine'),addEventListener(){},removeEventListener(){}})})
  return renderToString(<Hero watch={()=>{}}/>)
 }
 export function render(path:string){

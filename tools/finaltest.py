@@ -49,9 +49,9 @@ with sync_playwright() as pw:
  goto('')
  snap('start')
  if not offline:
-  for w,h in [(1280,640),(1280,720),(1380,846),(1920,1000)]:
+  for w,h in [(1280,460),(1180,540),(700,760),(1280,640),(1280,720),(1380,846),(1920,1000)]:
    size(w,h);p.wait_for_timeout(500)
-   proof=p.locator('.stage-note').bounding_box();bar=p.locator('.baseline').bounding_box();title=p.locator('.copy .kicker').first.bounding_box()
+   proof=p.locator('.stage-note').bounding_box();bar=p.locator('.baseline').bounding_box();title=p.locator('#promise').bounding_box()
    if proof['y']+proof['height']>bar['y'] or title['y']<p.locator('header').bounding_box()['height']:errors.append(['hero overlap',w,h,proof,title['y'],bar['y']])
    p.screenshot(path='tools/hero-%d-%d.jpg'%(w,h),type='jpeg',quality=80)
   size(1380,846)

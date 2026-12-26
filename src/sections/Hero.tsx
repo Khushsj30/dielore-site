@@ -13,8 +13,14 @@ class Guard extends Component<{children:ReactNode;failed:()=>void}>{
  componentDidCatch(){this.props.failed()}
  render(){return this.state.error?null:this.props.children}
 }
-// Phones, tablets and short windows get the swipe story instead of the long scroll.
-const COMPACT='(max-width:800px), (max-height:560px), (hover:none) and (pointer:coarse)'
+// Phones and tablets get the swipe story. Laptops always scroll, also in a small window or with a touch screen,
+// which can report itself as touch-first. Keep this in step with .static-wide in trust.css.
+const laptop=typeof navigator!=='undefined'&&/Windows NT|CrOS/.test(navigator.userAgent)
+const NARROW='(max-width:540px)',TOUCH='(hover:none) and (pointer:coarse)',MOUSE='(any-pointer:fine)'
+function useCompact(){
+ const narrow=useMedia(NARROW),touch=useMedia(TOUCH),mouse=useMedia(MOUSE)
+ return narrow||touch&&!mouse&&!laptop
+}
 const parts=['substrate','routing','silicon']
 export function Reading(){return <div className="reading">
  <code>{site.signal}</code><div><span>{site.pass} <strong>0</strong></span><span>{site.fail} <strong>1</strong></span></div>
@@ -130,7 +136,7 @@ function Swipe({state}:{state:Rig}){
 }
 export function Hero({watch}:{watch:()=>void}){
  const root=useRef<HTMLElement>(null)
- const compact=useMedia(COMPACT),reduced=useReducedMotion()
+ const compact=useCompact(),reduced=useReducedMotion()
  const simple=compact||reduced
  const {index,state,go}=useScrollProgress(root,simple)
  const chapters=[site.start,...site.steps.map(item=>item.short)]

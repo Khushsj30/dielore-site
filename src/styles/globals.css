@@ -38,7 +38,7 @@ nav{height:var(--nav);justify-content:space-between;gap:20px}
 .kicker .label{color:#56554f}
 h1,h2{font-size:min(4.9vw,92px);line-height:1.06;font-weight:550;letter-spacing:-.057em}
 em{font-style:normal}
-h1 em,.chapter h2 em,.card-step h2 em{font:italic 400 1.135em/1 'Instrument Serif',serif;letter-spacing:-.027em}
+h1 em,.foot-brand h2 em,.chapter h2 em,.card-step h2 em{font:italic 400 1.135em/1 'Instrument Serif',serif;letter-spacing:-.027em}
 .copy p,.sheet p{max-width:26em;color:var(--secondary);font-size:var(--t4);line-height:1.56;letter-spacing:-.024em;text-wrap:pretty}
 .copy p{margin-top:28px}
 .actions{margin-top:38px;gap:30px}

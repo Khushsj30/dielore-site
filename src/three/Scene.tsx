@@ -65,7 +65,7 @@ function Mechanism({state,ready,failed,quality}:Props){
  </>
 }
 export default function Scene(props:Props){
- return <Canvas orthographic frameloop="demand" dpr={props.quality==='economy'?1:[1,props.quality==='high'?1.5:1.15]} camera={{position:[0,0,12],near:.1,far:45}} gl={{antialias:true,alpha:true,powerPreference:'low-power'}} style={{pointerEvents:'none'}}>
+ return <Canvas orthographic resize={{offsetSize:true,scroll:false}} frameloop="demand" dpr={props.quality==='economy'?1:[1,props.quality==='high'?2:1.5]} camera={{position:[0,0,12],near:.1,far:45}} gl={{antialias:true,alpha:true,powerPreference:'low-power'}} style={{pointerEvents:'none'}}>
   <Suspense fallback={null}><Mechanism {...props}/></Suspense>
  </Canvas>
 }
