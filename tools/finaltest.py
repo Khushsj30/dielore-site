@@ -117,12 +117,14 @@ with sync_playwright() as pw:
  snap('mobile-layers')
  click('.layer-control')
  print('height',p.evaluate('document.body.scrollHeight'),flush=True)
- click('.hero .actions button')
- for _ in range(60):
-  if p.locator('video').evaluate('el=>el.currentTime')>.1:break
-  p.wait_for_timeout(200)
- else:raise AssertionError(('playback',errors))
- p.keyboard.press('Escape')
+ # The launch film can be off (release.film in site.ts). Then the button is a link to the demo page.
+ if p.locator('.hero .actions button').count():
+  click('.hero .actions button')
+  for _ in range(60):
+   if p.locator('video').evaluate('el=>el.currentTime')>.1:break
+   p.wait_for_timeout(200)
+  else:raise AssertionError(('playback',errors))
+  p.keyboard.press('Escape')
  for w in [360,768,1024]:
   size(w)
   p.wait_for_timeout(350)

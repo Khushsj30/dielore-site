@@ -5,7 +5,7 @@ export type Page=Panel|'home'
 export const site={
  name:'dielore',home:'Dielore home',skip:'Skip to main content',menu:'Menu',close:'Close',navigation:'Main navigation',
  nav:[['how','How it works'],['film','Demo'],['bench','Benchmark'],['open','Integrations'],['founder','Founder']],
- partners:'Discuss a pilot',cta:'Discuss a pilot',watch:'Watch the demo',
+ partners:'Discuss a pilot',cta:'Discuss a pilot',watch:'Watch the demo',tryDemo:'See the demo',
  label:'The context layer for chip verification',
  // The opening matches the launch video, except that it says the bug "likely" is there.
  heading:['Chip teams can lose days','chasing','one failing test.'],
@@ -43,6 +43,8 @@ export const site={
  homeTitle:'Dielore — The context layer for chip verification',resources:'Explore Dielore',reset:'Start over',address:'Home',chapter:'Chapter',openFilm:'View demo page'
 } as const
 export const release={
+ // Set to false to take the launch film off the site. The button then opens the demo page.
+ film:false as boolean,
  contactEmail:'dielore.hq@gmail.com',founderPhoto:'khush.webp',benchmarkRepo:'',
  
  replay:{
@@ -63,7 +65,7 @@ export const release={
  founder:{heading:'A note from',em:'the founder.',cta:'Read my letter'},
  partner:{name:'Full name',email:'Work email',company:'Company',contact:'Email us'},
  footer:{copyright:'© 2026 Dielore',top:'Back to top',navigation:'Footer navigation'},
- seo:{how:'Inspect the UART loopback example and compare its spec clause, waveform samples and suspected RTL line.',film:'Replay a failing UART test step by step or watch the 45-second Dielore launch film.',bench:'See what Dielore did with 8 planted Ibex bugs, what that doesn’t show and how DieloreBench will be scored.',open:'See which tools Dielore is being built for, what is planned and how pilot data is handled.',founder:'Meet Khush Jaisinghani, the founder building Dielore for verification engineers.',partner:'See where a Dielore pilot runs, how design data is handled and what a pilot involves before you get in touch.'}
+ seo:{how:'Inspect the UART loopback example and compare its spec clause, waveform samples and suspected RTL line.',film:'Replay a failing UART test step by step and see the evidence behind the likely cause.',bench:'See what Dielore did with 8 planted Ibex bugs, what that doesn’t show and how DieloreBench will be scored.',open:'See which tools Dielore is being built for, what is planned and how pilot data is handled.',founder:'Meet Khush Jaisinghani, the founder building Dielore for verification engineers.',partner:'See where a Dielore pilot runs, how design data is handled and what a pilot involves before you get in touch.'}
 } as const
 
 export function href(page:Page){

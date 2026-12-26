@@ -1,7 +1,7 @@
 import {Component,Suspense,lazy,useCallback,useEffect,useRef,useState,type MouseEvent,type PointerEvent,type ReactNode} from 'react'
 import {ArrowDown,ArrowRight,ArrowLeft,Play,Layers,Minus,Plus} from 'lucide-react'
 import {Label} from '../components/ui'
-import {site,review} from '../content/site'
+import {site,review,release,href} from '../content/site'
 import {useMedia,useReducedMotion} from '../lib/useReducedMotion'
 import {useScrollProgress} from '../lib/useScrollProgress'
 import {quality,type Quality,type Rig} from '../lib/quality'
@@ -155,7 +155,7 @@ export function Hero({watch}:{watch:()=>void}){
     <h1 id="promise">{site.heading[0]} <br/>{site.heading[1]} <em>{site.heading[2]}</em></h1>
     <p>{site.sub}</p>
     <div className="actions">
-     <button className="action" onClick={watch}><Play fill="currentColor"/>{site.watch}</button>
+     {release.film?<button className="action" onClick={watch}><Play fill="currentColor"/>{site.watch}</button>:<a className="action" href={href('film')}>{site.tryDemo}<ArrowRight/></a>}
     </div>
     <small className="stage-note">{review.runs}</small>
    </div>

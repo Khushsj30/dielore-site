@@ -74,7 +74,7 @@ export function Replay({standalone=false}:{standalone?:boolean}){
  return <section id="after-journey" tabIndex={-1} className="replay">
   <div className="bound">
    <div className="split-title"><div><Label>{r.tag}</Label><Title>{r.title} <em>{r.em}</em></Title></div>
-    <button className="switcher" onClick={()=>set(!movie)}>{movie?<SquareTerminal/>:<FilmIcon/>}{movie?r.back:r.film}</button></div>
+    {release.film&&<button className="switcher" onClick={()=>set(!movie)}>{movie?<SquareTerminal/>:<FilmIcon/>}{movie?r.back:r.film}</button>}</div>
    <div className="replay-note"><Label>{movie?r.clip:site.synthetic}</Label><p>{movie?site.film.description:r.context}</p></div>
    {movie?<div className="screen"><Film/></div>:<Console/>}
    <div className="under-console"><p>{movie?site.unknown:r.caveat}</p></div>
