@@ -87,7 +87,7 @@ export function Pilot({page=false}:{page?:boolean}){
  <small className="entire">{t.send}</small>
  <button className="action entire" type="submit">{t.open}<ArrowRight/></button>
  </fieldset></form></details></div>
- <div><Label>{t.scope}</Label>{t.steps.map(([title,body],i)=><article key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></article>)}<Inputs/></div></section>
+ <div><Label>{t.scope}</Label>{t.steps.map(([title,body],i)=><article key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></article>)}<Inputs pilot/></div></section>
 }
 // Every page ends the same way: where to go next, and one way to start a conversation.
 export function End({id}:{id:Panel}){
@@ -96,9 +96,9 @@ export function End({id}:{id:Panel}){
  {next?<a className="onward" {...tab()} href={href(next[0])}><Label>{review.next.label}</Label><span>{next[1]}<ArrowRight/></span></a>:<span/>}
  <a className="action" {...tab()} href={href('partner')}>{site.cta}<ArrowRight/></a></section>
 }
-export function Inputs(){
- const {title,items}=review.inputs
- return <div className="inputs"><Label>{title}</Label><ul>{items.map(item=><li key={item}>{item}</li>)}</ul></div>
+export function Inputs({pilot=false}:{pilot?:boolean}){
+ const {items,...heading}=review.inputs
+ return <div className="inputs"><Label>{pilot?heading.pilot:heading.title}</Label><ul>{items.map(item=><li key={item}>{item}</li>)}</ul></div>
 }
 function Lab(){
  const c=review.lab
