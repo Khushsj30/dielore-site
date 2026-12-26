@@ -1,0 +1,65 @@
+WEBVTT
+
+1
+00:00:00.360 --> 00:00:03.470
+Chip teams lose days chasing one failing test.
+
+2
+00:00:03.720 --> 00:00:07.390
+Point Dielore at it, and it shows you where the bug likely is.
+
+3
+00:00:07.850 --> 00:00:09.170
+Meet Dielore.
+
+4
+00:00:09.280 --> 00:00:10.970
+Thirty-three test runs failed.
+
+5
+00:00:10.970 --> 00:00:13.390
+It groups failures by likely cause.
+
+6
+00:00:13.730 --> 00:00:16.540
+Failing test in, likely cause out,
+
+7
+00:00:16.540 --> 00:00:20.210
+with the spec, waveform and RTL line to prove it.
+
+8
+00:00:20.600 --> 00:00:22.580
+The spec says what should happen.
+
+9
+00:00:23.160 --> 00:00:25.150
+The waveform shows what did.
+
+10
+00:00:25.740 --> 00:00:28.550
+And this is the RTL line Dielore points to.
+
+11
+00:00:28.700 --> 00:00:30.380
+So you can check it yourself.
+
+12
+00:00:30.640 --> 00:00:31.660
+Not enough evidence?
+
+13
+00:00:31.690 --> 00:00:34.730
+When it isn't sure, it says unconfirmed.
+
+14
+00:00:35.980 --> 00:00:38.080
+Built to run on your machines.
+
+15
+00:00:38.360 --> 00:00:41.540
+A likely cause. And the evidence to check it.
+
+16
+00:00:42.650 --> 00:00:44.280
+Pilot with us.

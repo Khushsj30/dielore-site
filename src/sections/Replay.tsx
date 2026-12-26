@@ -8,6 +8,7 @@ import {useReducedMotion} from '../lib/useReducedMotion'
 const r=release.replay
 export function Film(){
  return <><div className="film-disclosure">{review.film}</div><video aria-label={site.filmTitle} autoPlay playsInline controls preload="metadata" poster={asset('film-poster.webp')} src={asset('dielore-v6.mp4')}>
+ <track kind="captions" src={asset('dielore-v6.vtt')} srcLang="en" label={site.captions}/>
  <a href={asset('dielore-v6.mp4')}>{site.fallback}</a></video></>
 }
 
