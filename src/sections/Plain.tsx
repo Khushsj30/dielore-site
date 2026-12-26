@@ -3,6 +3,7 @@ import {ArrowLeft,ArrowRight,Minus,Plus,RotateCcw} from 'lucide-react'
 import {plain} from '../content/plain'
 import {href} from '../content/site'
 import {asset} from '../lib/assets'
+import {jump} from '../lib/jump'
 import {quality} from '../lib/quality'
 import {tab} from '../components/Links'
 import {Label} from '../components/ui'
@@ -113,7 +114,7 @@ export function Plain(){
  function go(i:number){
   if(cards){track.current!.scrollTo({left:i*track.current!.clientWidth});return}
   const el=root.current!
-  window.scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.offsetHeight-innerHeight)*(i+.5)/(last+1),behavior:'instant'})
+  jump(el.getBoundingClientRect().top+scrollY+(el.offsetHeight-innerHeight)*(i+.5)/(last+1))
  }
  const swiped=()=>{const el=track.current!;setIndex(Math.min(last,Math.round(el.scrollLeft/(el.clientWidth||1))))}
  return <section id={plain.id} tabIndex={-1} className={'plain '+(cards?'by-card':'by-scroll')} aria-label={plain.group}>

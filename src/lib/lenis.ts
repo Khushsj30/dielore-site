@@ -5,6 +5,8 @@ export function smoothScroll(){
  const onFrame=(seconds:number)=>scroller.raf(seconds*1000)
  scroller.on('scroll',ScrollTrigger.update)
  gsap.ticker.add(onFrame)
+ const stay=()=>scroller.scrollTo(window.scrollY,{immediate:true,force:true})
+ window.addEventListener('dielore-jump',stay)
  return {go:(target:number)=>scroller.scrollTo(target,{duration:.87,lerp:undefined,easing:x=>1-(1-x)**4}),
-  destroy:()=>{gsap.ticker.remove(onFrame);scroller.destroy()}}
+  destroy:()=>{window.removeEventListener('dielore-jump',stay);gsap.ticker.remove(onFrame);scroller.destroy()}}
 }

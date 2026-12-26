@@ -178,7 +178,9 @@ with sync_playwright() as pw:
    p.mouse.wheel(0,340);p.wait_for_timeout(700)
   assert len(dict.fromkeys(seen))==5 and 'fixes it' in seen[-1],seen
   # Zooming the city never moves the page, and the way back is one click.
-  p.evaluate("document.querySelector('.plain').scrollIntoView()");p.locator('.zoomer').wait_for()
+  # Start over also works while the page is still coasting from the wheel.
+  p.mouse.wheel(0,-60);p.locator('.onwards').click();p.locator('.zoomer').wait_for();p.wait_for_timeout(1500)
+  assert 'a city' in p.locator('.plain-words [data-on] h2').inner_text()
   at=p.evaluate('scrollY');p.mouse.move(1000,420);p.keyboard.down('Control');p.mouse.wheel(0,-80);p.keyboard.up('Control')
   p.locator('.zoom-reset').click();p.wait_for_timeout(300)
   assert p.evaluate('scrollY')==at and not p.locator('.city[data-zoomed]').count()
