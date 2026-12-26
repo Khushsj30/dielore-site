@@ -32,7 +32,7 @@ function useLook(box:RefObject<HTMLDivElement|null>,city:RefObject<City|null>,zo
    if(held.size===2){const a=pair();held.set(e.pointerId,to);const b=pair();c.zoom(b.wide/a.wide,b.x,b.y);c.pan(a.x,a.y,b.x,b.y)}
    else{held.set(e.pointerId,to);c.pan(...from,...to)}
   }
-  const up=(e:PointerEvent)=>held.delete(e.pointerId)
+  const up=(e:PointerEvent)=>{held.delete(e.pointerId)}
   const wheel=(e:WheelEvent)=>{if(!e.ctrlKey||!city.current)return;e.preventDefault();e.stopPropagation();city.current.zoom(Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.011),...point(e))}
   const twice=(e:MouseEvent)=>{if(!onButton(e))city.current?.zoom(2,...point(e))}
   const fingers=(e:TouchEvent)=>{if(e.touches.length>1&&city.current&&e.cancelable)e.preventDefault()}

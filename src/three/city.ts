@@ -190,7 +190,7 @@ export function createCity(canvas:HTMLCanvasElement,tag:HTMLElement,options:{dpr
   const slim=1/level**.7,found=at===3?smooth((since-2.2)/.5):0,fixed=at===4?smooth((since-.7)/.6)*smooth((5.2-since)/.8):0
   target.material.color.set(at===4?GREEN:COPPER);target.material.opacity=Math.max(found,fixed);target.scale.setScalar((1+.07*Math.sin(clock*4))*slim)
   beam.material.opacity=found;beam.rotation.y=turn;beam.scale.set(slim,Math.max(.01,found),1)
-  light.uniforms.unit.value=height*renderer.getPixelRatio()/Math.tan(camera.fov*Math.PI/360)/2
+  light.uniforms.unit.value=level**-.45*height*renderer.getPixelRatio()/Math.tan(camera.fov*Math.PI/360)/2
   renderer.render(scene,camera)
   to.copy(tip).project(camera)
   tag.style.opacity=String(found)
