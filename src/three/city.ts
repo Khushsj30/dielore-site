@@ -224,7 +224,7 @@ export function createCity(canvas:HTMLCanvasElement,tag:HTMLElement,options:{dpr
  function reset(){wanted=1;hold()}
  function loop(time:number){
   frame=requestAnimationFrame(loop)
-  if(document.hidden||document.body.style.overflow==='hidden')return
+  if(document.hidden)return
   const wait=(time-last)/1000
   if(wait<1/options.fps-.004)return
   last=time;update(Math.min(.12,wait));draw()

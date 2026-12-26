@@ -1,7 +1,7 @@
 // "In plain words": the same story for people who have never worked on a chip. Five steps, one picture.
 export const plain={
  id:'plain-words',link:'New to chips? Start here',label:'In plain words',group:'Dielore in plain words',
- mark:'Likely this one',next:'Next',again:'Start over',previous:'Previous step',step:'Step',
+ mark:'Likely this one',next:'Next',done:'Back to the site',close:'Close',loading:'Loading the 3D view',previous:'Previous step',step:'Step',
  zoom:{group:'Zoom the picture',closer:'Zoom in',wider:'Zoom out',reset:'Back to full view',touch:'Pinch to zoom',mouse:'Zoom in and drag to look around'},
  steps:[
   {title:'A chip is like',em:'a city.',copy:'A big one has billions of tiny switches. Picture each one as a traffic light.',alt:'A model city built on top of a chip. Every traffic light is green and cars are moving.'},

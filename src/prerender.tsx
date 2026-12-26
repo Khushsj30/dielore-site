@@ -5,7 +5,7 @@ import {Hero} from './sections/Hero'
 // The home page opens in one of two layouts, so both go into the file and CSS shows the right one.
 function hero(wide:boolean){
  Object.assign(globalThis,{matchMedia:(q:string)=>({matches:!wide&&!q.includes('fine'),addEventListener(){},removeEventListener(){}})})
- return renderToString(<Hero watch={()=>{}}/>)
+ return renderToString(<Hero watch={()=>{}} explain={()=>{}}/>)
 }
 export function render(path:string){
  Object.assign(globalThis,{location:new URL(path?path+'/':'','https://build.local/'),window:{}})

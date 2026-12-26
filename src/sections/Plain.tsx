@@ -1,9 +1,8 @@
-import {useEffect,useRef,useState,type RefObject} from 'react'
-import {ArrowLeft,ArrowRight,Minus,Plus,RotateCcw} from 'lucide-react'
+import {useEffect,useLayoutEffect,useRef,useState,type KeyboardEvent,type RefObject} from 'react'
+import {ArrowLeft,ArrowRight,Minus,Plus,RotateCcw,X} from 'lucide-react'
 import {plain} from '../content/plain'
 import {href} from '../content/site'
 import {asset} from '../lib/assets'
-import {jump} from '../lib/jump'
 import {quality} from '../lib/quality'
 import {tab} from '../components/Links'
 import {Label} from '../components/ui'
@@ -53,42 +52,39 @@ function useLook(box:RefObject<HTMLDivElement|null>,city:RefObject<City|null>,zo
  },[box,city])
  useEffect(()=>{
   if(!zoomed)return
-  const key=(e:KeyboardEvent)=>{if(e.key==='Escape')city.current?.reset()}
-  window.addEventListener('keydown',key)
-  return()=>window.removeEventListener('keydown',key)
+  // The first Escape zooms back out. The next one closes the walkthrough.
+  const key=(e:globalThis.KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();city.current?.reset()}}
+  window.addEventListener('keydown',key,true)
+  return()=>window.removeEventListener('keydown',key,true)
  },[zoomed,city])
 }
-// A still of the current step shows first, and stays for reduced motion or without WebGL. The moving city loads as it gets close.
+// A still of the current step shows first, and stays for reduced motion or without WebGL. The moving city only loads once the walkthrough is open.
 function Picture({index,touch,beside}:{index:number;touch:boolean;beside:boolean}){
  const box=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null),tag=useRef<HTMLSpanElement>(null)
  const city=useRef<City|null>(null),step=useRef(index)
- const [live,setLive]=useState(false),[zoomed,setZoomed]=useState(false)
+ const [live,setLive]=useState(false),[zoomed,setZoomed]=useState(false),[loading,setLoading]=useState(true)
  useEffect(()=>{step.current=index;city.current?.step(index)},[index])
  useEffect(()=>{
-  let gone=false,asked=false,seen=false
-  const stop=()=>{city.current?.dispose();city.current=null;if(!gone){setLive(false);setZoomed(false)}}
-  const start=()=>{
-   asked=true
-   const tier=quality(touch)
-   if(tier==='low')return
-   void import('../three/city').then(({createCity})=>{
-    if(gone)return
-    const weak=tier==='economy'
-    city.current=createCity(canvas.current!,tag.current!,{beside,dpr:weak?1:touch?2:1.5,fps:weak?12:60,failed:stop,zoomed:level=>setZoomed(level>1)})
-    city.current.step(step.current);city.current.show(seen);setLive(true)
-   }).catch(()=>{})
-  }
-  const near=new IntersectionObserver(([entry])=>{if(entry.isIntersecting&&!asked)start()},{rootMargin:'900px'})
-  const inside=new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;city.current?.show(seen)})
-  near.observe(box.current!);inside.observe(box.current!)
-  return()=>{gone=true;near.disconnect();inside.disconnect();stop()}
+  let gone=false
+  const stop=()=>{city.current?.dispose();city.current=null;if(!gone){setLoading(false);setLive(false);setZoomed(false)}}
+  const tier=quality(touch)
+  if(tier==='low'){setLoading(false);return}
+  setLoading(true)
+  void import('../three/city').then(({createCity})=>{
+   if(gone)return
+   const weak=tier==='economy'
+   city.current=createCity(canvas.current!,tag.current!,{beside,dpr:weak?1:touch?2:1.5,fps:weak?12:60,failed:stop,zoomed:level=>setZoomed(level>1)})
+   city.current.step(step.current);city.current.show(true);setLive(true);setLoading(false)
+  }).catch(()=>{if(!gone)setLoading(false)})
+  return()=>{gone=true;stop()}
  },[touch,beside])
  useLook(box,city,zoomed)
  const z=plain.zoom
  return <div className="city" data-live={live||undefined} data-zoomed={zoomed||undefined} ref={box}>
   <div className="city-view" role="img" aria-label={plain.steps[index].alt}>
-  <img src={asset('posters/city-'+(index+1)+(beside?'':'-sm')+'.webp')} alt="" loading="lazy" decoding="async"/>
+  <img src={asset('posters/city-'+(index+1)+(beside?'':'-sm')+'.webp')} alt="" decoding="async"/>
   <canvas ref={canvas}/><span className="city-tag" ref={tag} aria-hidden="true">{plain.mark}</span></div>
+  {loading&&<div className="zoomer" role="status"><span>{plain.loading}</span></div>}
   {live&&<div className="zoomer" role="group" aria-label={z.group}>
    {zoomed?<button className="zoom-reset" onClick={()=>city.current?.reset()}><RotateCcw/>{z.reset}</button>:<span aria-hidden="true">{touch?z.touch:z.mouse}</span>}
    <button aria-label={z.wider} disabled={!zoomed} onClick={()=>city.current?.zoom(1/1.7)}><Minus/></button>
@@ -96,38 +92,47 @@ function Picture({index,touch,beside}:{index:number;touch:boolean;beside:boolean
   </div>}
  </div>
 }
-// Laptops: the picture holds still while a short scroll moves the story. Phones and tablets: swipe the cards or tap Next.
-export function Plain(){
- const root=useRef<HTMLDivElement>(null),track=useRef<HTMLDivElement>(null)
+// Opens over the page for people new to chips. Laptops: the picture holds still while a short scroll moves the story.
+// Phones and tablets: swipe the cards or tap Next.
+export function Plain({close}:{close:()=>void}){
+ const box=useRef<HTMLDialogElement>(null),root=useRef<HTMLDivElement>(null),track=useRef<HTMLDivElement>(null)
  const compact=useCompact(),reduced=useReducedMotion(),cards=compact||reduced
  const [index,setIndex]=useState(0)
- useEffect(()=>{if(location.hash==='#'+plain.id)document.getElementById(plain.id)?.scrollIntoView({behavior:'instant'})},[])
+ useLayoutEffect(()=>{
+  const el=box.current!,from=document.activeElement as HTMLElement|null
+  el.showModal()
+  const old=document.body.style.overflow;document.body.style.overflow='hidden'
+  return()=>{el.close();document.body.style.overflow=old;from?.focus({preventScroll:true})}
+ },[])
  useEffect(()=>{
   if(cards){setIndex(0);return}
-  const sync=()=>{
-   const el=root.current!,p=-el.getBoundingClientRect().top/(el.offsetHeight-innerHeight)
-   setIndex(Math.min(last,Math.max(0,Math.floor(p*(last+1)))))
-  }
-  sync();window.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',sync)
-  return()=>{window.removeEventListener('scroll',sync);window.removeEventListener('resize',sync)}
+  const el=box.current!
+  const sync=()=>setIndex(Math.min(last,Math.max(0,Math.floor(el.scrollTop/(root.current!.offsetHeight-el.clientHeight)*(last+1)))))
+  sync();el.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',sync)
+  return()=>{el.removeEventListener('scroll',sync);window.removeEventListener('resize',sync)}
  },[cards])
  function go(i:number){
-  if(cards){track.current!.scrollTo({left:i*track.current!.clientWidth});return}
-  const el=root.current!
-  jump(el.getBoundingClientRect().top+scrollY+(el.offsetHeight-innerHeight)*(i+.5)/(last+1))
+  if(i<0||i>last)return
+  if(cards)track.current!.scrollTo({left:i*track.current!.clientWidth})
+  else box.current!.scrollTo({top:(root.current!.offsetHeight-box.current!.clientHeight)*(i+.5)/(last+1),behavior:'instant'})
+ }
+ function key(e:KeyboardEvent){
+  const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
+  if(step){e.preventDefault();go(index+step)}
  }
  const swiped=()=>{const el=track.current!;setIndex(Math.min(last,Math.round(el.scrollLeft/(el.clientWidth||1))))}
- return <section id={plain.id} tabIndex={-1} className={'plain '+(cards?'by-card':'by-scroll')} aria-label={plain.group}>
+ return <dialog ref={box} data-lenis-prevent="" className={'plain '+(cards?'by-card':'by-scroll')} aria-label={plain.group} onKeyDown={key} onCancel={e=>{e.preventDefault();close()}}>
+ <button className="plain-close" onClick={close}>{plain.close}<X/></button>
  <div className="plain-run" ref={root}><div className="plain-view">
   <Picture index={index} touch={compact} beside={!cards}/>
   <div className="bound plain-grid">
   <Label>{plain.label}</Label>
-  {cards?<div className="cards" ref={track} onScroll={swiped} role="group" aria-label={plain.group} tabIndex={0}>{plain.steps.map((step,i)=><article className="card-step" key={step.title}><Words i={i}/></article>)}</div>:
+  {cards?<div className="cards" ref={track} onScroll={swiped} role="group" aria-label={plain.group} tabIndex={0}>{plain.steps.map((step,i)=><article className="card-step" key={step.title} inert={i!==index}><Words i={i}/></article>)}</div>:
   <div className="plain-words">{plain.steps.map((step,i)=><article key={step.title} data-on={i===index||undefined} inert={i!==index}><Words i={i}/></article>)}</div>}
   <div className="pager">
    <button aria-label={plain.previous} disabled={!index} onClick={()=>go(index-1)}><ArrowLeft/></button>
    <div className="dots" role="img" aria-label={plain.step+' '+(index+1)+' / '+(last+1)}>{plain.steps.map((step,i)=><i key={step.title} data-on={i===index||undefined}/>)}</div>
-   <button className="onwards" onClick={()=>go(index===last?0:index+1)}>{index===last?plain.again:plain.next}<ArrowRight/></button>
+   <button className="onwards" onClick={()=>index===last?close():go(index+1)}>{index===last?plain.done:plain.next}<ArrowRight/></button>
   </div></div>
- </div></div></section>
+ </div></div></dialog>
 }

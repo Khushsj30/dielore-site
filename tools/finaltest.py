@@ -138,13 +138,18 @@ with sync_playwright() as pw:
    touch.locator('.forward').tap();touch.wait_for_timeout(900)
    assert touch.locator('.stage').get_attribute('data-scene')==str(i+1)
    assert touch.locator('.forward').bounding_box()['y']>touch.locator('.stage').bounding_box()['y']>0
-  # The city story: the hero link reaches it, and Next and the cards agree.
-  touch.goto(base);touch.locator('.newcomer').tap();touch.wait_for_timeout(500)
-  assert abs(touch.locator('.plain').bounding_box()['y']-touch.locator('header').bounding_box()['height'])<3
-  assert touch.locator('.onwards').bounding_box()['y']<700
+  # The city story opens only when asked, swipes and taps agree, and Back returns to the page.
+  asked=[];touch.on('request',lambda r:asked.append(r.url) if 'city' in r.url else None)
+  touch.goto(base);touch.wait_for_timeout(1500);assert not touch.locator('.plain').count() and not asked,asked
+  touch.locator('.newcomer').tap();touch.wait_for_timeout(500)
+  assert asked and touch.locator('.onwards').bounding_box()['y']<700
   for i in range(1,5):
    touch.locator('.onwards').tap();touch.wait_for_timeout(700)
    assert touch.locator('.plain .dots').get_attribute('aria-label').startswith('Step %d '%(i+1))
+  touch.go_back();touch.wait_for_timeout(300);assert not touch.locator('.plain').count() and touch.url==base
+  # A shared link opens it straight away, and closing leaves the plain home page.
+  touch.goto('about:blank');touch.goto(base+'#plain-words');touch.locator('.plain-close').tap();touch.wait_for_timeout(300)
+  assert not touch.locator('.plain').count() and touch.url==base,touch.url
   # Every menu link opens its page, also when the tap takes focus away first, as iPhones do.
   for i in range(5):
    touch.goto(base);touch.locator('.menu').tap();touch.wait_for_timeout(200)
@@ -172,18 +177,19 @@ with sync_playwright() as pw:
    p.mouse.wheel(0,130);p.wait_for_timeout(1300)
    shown=p.locator('.journey .copy').evaluate_all('els=>els.map(e=>getComputedStyle(e)).filter(s=>s.visibility==="visible").map(s=>+s.opacity)')
    assert shown==[1],shown
-  p.evaluate("document.querySelector('.plain').scrollIntoView()");seen=[]
+  p.evaluate('scrollTo(0,0)');p.wait_for_timeout(900);p.locator('.newcomer').click();seen=[]
+  p.mouse.move(400,400)
   for _ in range(7):
    seen.append(p.locator('.plain-words [data-on] h2').inner_text().replace('\n',' '))
-   p.mouse.wheel(0,340);p.wait_for_timeout(700)
+   p.mouse.wheel(0,340);p.wait_for_timeout(500)
   assert len(dict.fromkeys(seen))==5 and 'fixes it' in seen[-1],seen
-  # Zooming the city never moves the page, and the way back is one click.
-  # Start over also works while the page is still coasting from the wheel.
-  p.mouse.wheel(0,-60);p.locator('.onwards').click();p.locator('.zoomer').wait_for();p.wait_for_timeout(1500)
-  assert 'a city' in p.locator('.plain-words [data-on] h2').inner_text()
-  at=p.evaluate('scrollY');p.mouse.move(1000,420);p.keyboard.down('Control');p.mouse.wheel(0,-80);p.keyboard.up('Control')
-  p.locator('.zoom-reset').click();p.wait_for_timeout(300)
-  assert p.evaluate('scrollY')==at and not p.locator('.city[data-zoomed]').count()
+  p.keyboard.press('ArrowLeft');p.wait_for_timeout(200);assert 'likely light' in p.locator('.plain-words [data-on] h2').inner_text()
+  # Zooming leaves the step alone. Escape zooms out first, then closes and gives the focus back.
+  p.locator('.zoomer button').first.wait_for();p.mouse.move(1000,420);p.keyboard.down('Control');p.mouse.wheel(0,-80);p.keyboard.up('Control')
+  p.locator('.zoom-reset').wait_for();p.keyboard.press('Escape');p.wait_for_timeout(300)
+  assert p.locator('.plain').count() and not p.locator('.city[data-zoomed]').count()
+  p.keyboard.press('Escape');p.wait_for_timeout(400)
+  assert not p.locator('.plain').count() and p.evaluate('[scrollY,document.activeElement.className]')==[0,'inline-link newcomer']
   there_and_back('.lab .inline-link[href]');there_and_back('.briefs a')
   p.emulate_media(reduced_motion='reduce');size(390);goto('')
  assert len(p.context.pages)==pages

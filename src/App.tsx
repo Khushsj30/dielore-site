@@ -5,6 +5,8 @@ import {Hero} from './sections/Hero'
 import {Pages} from './sections/Pages'
 import {Film} from './sections/Replay'
 import {Story,Footer} from './sections/Sections'
+import {Plain} from './sections/Plain'
+import {useWalk} from './lib/useWalk'
 import {useFilmReady} from './lib/useFilmReady'
 import {site,release,readPage} from './content/site'
 function Player({open,close}:{open:boolean;close:()=>void}){
@@ -21,9 +23,13 @@ function Player({open,close}:{open:boolean;close:()=>void}){
 export default function App(){
  const [page,setPage]=useState(readPage),[watch,play]=useState(false)
  const ready=useFilmReady(release.film&&page==='home')
- const main=useRef<HTMLElement>(null)
+ const main=useRef<HTMLElement>(null),shown=useRef(page),walk=useWalk()
  useLayoutEffect(()=>{
-  const change=()=>{play(false);setPage(readPage());window.scrollTo({top:0,behavior:'instant'});main.current?.focus({preventScroll:true})}
+  const change=()=>{
+   const next=readPage()
+   // Opening and closing the walkthrough changes the address too, but not the page.
+   if(next===shown.current)return
+   shown.current=next;play(false);setPage(next);window.scrollTo({top:0,behavior:'instant'});main.current?.focus({preventScroll:true})}
   window.addEventListener('hashchange',change)
   return ()=>window.removeEventListener('hashchange',change)
  },[])
@@ -36,6 +42,7 @@ export default function App(){
  return <div id="top">
  <a className="skip" href="#main" onClick={e=>{e.preventDefault();main.current?.focus()}}>{site.skip}</a>
  <Nav page={page}/><main tabIndex={-1} ref={main} id="main">
- {page==='home'?<><Hero watch={()=>play(true)}/><Story/></>:<Pages key={page} id={page}/>}
- </main><Footer/>{(watch||ready)&&<Player open={watch} close={()=>play(false)}/>}</div>
+ {page==='home'?<><Hero watch={()=>play(true)} explain={walk.start}/><Story/></>:<Pages key={page} id={page}/>}
+ </main><Footer/>{(watch||ready)&&<Player open={watch} close={()=>play(false)}/>}
+ {page==='home'&&walk.open&&<Plain close={walk.close}/>}</div>
 }

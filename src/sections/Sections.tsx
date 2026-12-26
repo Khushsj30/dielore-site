@@ -6,7 +6,6 @@ import {asset} from '../lib/assets'
 import {Label,Brand,Counts} from '../components/ui'
 import {Evidence} from './Evidence'
 import {Groups} from './Groups'
-import {Plain} from './Plain'
 const f=release.flow,p=release.partner,m=release.methodology,a=review.proof,l=review.letter,t=review.pilot
 const o=a.observed,v=review.vision,e=t.email
 const keys=['localisation','grouping','uncertainty'] as const
@@ -114,4 +113,4 @@ export function Footer(){
  <div className="foot-links"><span>{release.footer.copyright}</span><External url={site.linkedinUrl}>{site.linkedin}</External>{release.contactEmail&&<a href={mail('')}>{p.contact}</a>}<button onClick={()=>{window.dispatchEvent(new Event('dielore-top'));window.scrollTo({top:0,behavior:'instant'});document.getElementById('main')?.focus({preventScroll:true})}}>{release.footer.top}<ArrowUp/></button></div>
  </div></footer>
 }
-export function Story(){return <><Lab/><Benchmark/><Plain/><Founder/><Pilot/></>}
+export function Story(){return <><Lab/><Benchmark/><Founder/><Pilot/></>}
