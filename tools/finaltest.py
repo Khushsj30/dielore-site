@@ -138,6 +138,13 @@ with sync_playwright() as pw:
    touch.locator('.forward').tap();touch.wait_for_timeout(900)
    assert touch.locator('.stage').get_attribute('data-scene')==str(i+1)
    assert touch.locator('.forward').bounding_box()['y']>touch.locator('.stage').bounding_box()['y']>0
+  # The city story: the hero link reaches it, and Next and the cards agree.
+  touch.goto(base);touch.locator('.newcomer').tap();touch.wait_for_timeout(500)
+  assert abs(touch.locator('.plain').bounding_box()['y']-touch.locator('header').bounding_box()['height'])<3
+  assert touch.locator('.onwards').bounding_box()['y']<700
+  for i in range(1,5):
+   touch.locator('.onwards').tap();touch.wait_for_timeout(700)
+   assert touch.locator('.plain .dots').get_attribute('aria-label').startswith('Step %d '%(i+1))
   # Every menu link opens its page, also when the tap takes focus away first, as iPhones do.
   for i in range(5):
    touch.goto(base);touch.locator('.menu').tap();touch.wait_for_timeout(200)
@@ -165,6 +172,11 @@ with sync_playwright() as pw:
    p.mouse.wheel(0,130);p.wait_for_timeout(1300)
    shown=p.locator('.journey .copy').evaluate_all('els=>els.map(e=>getComputedStyle(e)).filter(s=>s.visibility==="visible").map(s=>+s.opacity)')
    assert shown==[1],shown
+  p.evaluate("document.querySelector('.plain').scrollIntoView()");seen=[]
+  for _ in range(7):
+   seen.append(p.locator('.plain-words [data-on] h2').inner_text().replace('\n',' '))
+   p.mouse.wheel(0,340);p.wait_for_timeout(700)
+  assert len(dict.fromkeys(seen))==5 and 'fixes it' in seen[-1],seen
   there_and_back('.lab .inline-link[href]');there_and_back('.briefs a')
   p.emulate_media(reduced_motion='reduce');size(390);goto('')
  assert len(p.context.pages)==pages
