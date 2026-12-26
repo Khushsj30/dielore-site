@@ -18,7 +18,7 @@ export const site={
  'Metal paths carry signals between circuits. In simulation, a waveform shows when a signal changes.',
  'The substrate supports the die and connects it to the board through the package pins.'
  ],layers:['Silicon die','Metal routing','Substrate'],back:'Back to overview',
- brand:['Every failure leaves','knowledge.'],filmTitle:'Dielore in 45 seconds',captions:'English',fallback:'Open the video',github:'GitHub',linkedin:'LinkedIn',
+ brand:['Every failure leaves','knowledge.'],filmTitle:'Dielore in 47 seconds',captions:'English',fallback:'Open the video',github:'GitHub',linkedin:'LinkedIn',
  issueUrl:'https://github.com/lowRISC/ibex/issues/2617',linkedinUrl:'https://www.linkedin.com/company/dielore/',
  chapters:'Explore the investigation',jump:'Next chapter',previous:'Previous chapter',skipStory:'Skip the animation',start:'Overview',next:'Next',turn:'Drag to turn',intro:{tag:'Start here',title:'This is a chip.',em:'Look inside.',copy:'Drag it sideways to turn it. Tap it to open the layers. Then press Next.'},
  synthetic:'Recorded run · bug planted by us',recorded:'Recorded UART run',example:'Recorded Ibex runs',ctaTitle:'Pilot with us.',see:'Explore the evidence',
@@ -33,7 +33,7 @@ export const site={
  groupNote:'Select a group by failure count',suspect:'Suspected unit',group:'Group',sample:'Sample test',
  samples:[['alu_ops','ibex_fetch_fifo.sv'],['traps','ibex_controller.sv'],['csr','ibex_controller.sv'],['hello_test','ibex_cs_registers.sv'],['alu_ops','ibex_alu.sv'],['hazards2','ibex_multdiv_fast.sv'],['muldiv','ibex_multdiv_fast.sv'],['traps','ibex_cs_registers.sv'],['loadstore','ibex_load_store_unit.sv'],['imm_formats','ibex_alu.sv']],
  unknown:'When the evidence isn’t enough, Dielore should say “unconfirmed”.',
- film:{headline:'Follow a failure',em:'to the evidence.',description:'Follow the Ibex grouping and see how a suspected cause is checked.',duration:'Launch film  /  00:45',next:'Read the walkthrough'},
+ film:{headline:'Follow a failure',em:'to the evidence.',description:'Follow the Ibex grouping and see how a suspected cause is checked.',duration:'Launch film  /  00:47',next:'Read the walkthrough'},
  missing:{label:'Example · not a recorded run',hide:'Try without the waveform',restore:'Restore the waveform',title:'Unconfirmed',body:'The spec tells us when the transmitter should shift. Without the waveform we can’t tell if the baud tick came early or something else caused the failure.',needed:'Compare the passing and failing traces before naming an RTL line.'},
  how:{headline:'From one signal',em:'to one line.',description:'A UART sends data one bit at a time. We planted a bug in one and Dielore traced the failure. This is that recorded run. Pick a source to see what it tells you.',tabs:['Specification','Waveform','RTL'],specFile:'theory_of_operation.md:49',spec:'The TX module dequeues the byte from the FIFO and shifts it bit by bit out to the UART TX pin on positive edges of the baud clock.',notes:['The transmitter should shift on positive edges of the baud clock. That gives us a specific signal to check.','At the first difference the failing transmitter sees a tick. The passing one doesn’t.','The highlighted bit is the one we changed. On your own design you’d check the carry input and rerun the test.'],time:'First difference · t = 145',next:'See the results and the plan'},
  bench:{items:[['Localisation','Does Dielore point to the RTL line we changed?'],['Grouping','Do failures from the same planted bug stay together?'],['Uncertainty','Does Dielore say “unconfirmed” when evidence is missing?']]},
@@ -44,7 +44,7 @@ export const site={
 } as const
 export const release={
  // Set to false to take the launch film off the site. The button then opens the demo page.
- film:false as boolean,
+ film:true as boolean,
  contactEmail:'dielore.hq@gmail.com',founderPhoto:'khush.webp',benchmarkRepo:'',
  
  replay:{
@@ -57,7 +57,7 @@ export const release={
    {name:'Check',line:'CHECK  uart_tx.sv:39  ·  supported',heading:'The second check agrees.',body:'The leading bit flips the carry and causes extra shifts. Dielore’s second check supported this line. The model put its own confidence at 0.93. The run took 26 seconds. This is the line where we planted the bug.',caption:'Supported · planted line confirmed',excerpt:'uart_tx.sv:39'}
   ],
   caveat:'This is one run. On a real bug, a passing rerun would be your next check.',
-  delta:'Original line', original:'Recorded line',clip:'Launch film · 00:45',more:'Open the walkthrough'
+  delta:'Original line', original:'Recorded line',clip:'Launch film · 00:47',more:'Open the walkthrough'
  },
  methodology:{label:'DieloreBench · planted-bug benchmark',headline:'How will we',em:'measure it?',body:'We plant a bug we know. We fix the scoring rules before we run anything. Then we compare every result with the same baseline.',cta:'Explore the evaluation plan',repo:'View benchmark repository',org:'Read ibex issue #2617',pending:'Benchmark results: coming soon',comparison:'Planned scoring method',
  details:['Record the modified file and line before each run. Score file hits and line hits separately.','Compare predicted groups with the planted bugs. Check for merged causes and split groups.','Withhold key evidence in a separate test set. Record unsupported diagnoses and explicit unconfirmed results.']},
@@ -65,7 +65,7 @@ export const release={
  founder:{heading:'A note from',em:'the founder.',cta:'Read my letter'},
  partner:{name:'Full name',email:'Work email',company:'Company',contact:'Email us'},
  footer:{copyright:'© 2026 Dielore',top:'Back to top',navigation:'Footer navigation'},
- seo:{how:'Inspect the UART loopback example and compare its spec clause, waveform samples and suspected RTL line.',film:'Replay a failing UART test step by step and see the evidence behind the likely cause.',bench:'See what Dielore did with 8 planted Ibex bugs, what that doesn’t show and how DieloreBench will be scored.',open:'See which tools Dielore is being built for, what is planned and how pilot data is handled.',founder:'Meet Khush Jaisinghani, the founder building Dielore for verification engineers.',partner:'See where a Dielore pilot runs, how design data is handled and what a pilot involves before you get in touch.'}
+ seo:{how:'Inspect the UART loopback example and compare its spec clause, waveform samples and suspected RTL line.',film:'Replay a failing UART test step by step and see the evidence behind the likely cause. Or watch the launch film.',bench:'See what Dielore did with 8 planted Ibex bugs, what that doesn’t show and how DieloreBench will be scored.',open:'See which tools Dielore is being built for, what is planned and how pilot data is handled.',founder:'Meet Khush Jaisinghani, the founder building Dielore for verification engineers.',partner:'See where a Dielore pilot runs, how design data is handled and what a pilot involves before you get in touch.'}
 } as const
 
 export function href(page:Page){
@@ -85,7 +85,7 @@ export const review={
  ['Next check','Change only the extension bit. Rerun the same loopback case with the same seed and compare the baud tick, shift timing and the number of bytes received. Here the passing run already uses the original bit.']
  ]},
  runs:'Dielore is still in development. So is the fully on-prem option. Today’s results use a hosted AI model.',
- film:'Prototype walkthrough · The 33 failed runs come from 8 bugs we planted, one per build. Dielore can still be wrong. Today’s results use a hosted model. A fully on-prem option is in development. Pilot environments are agreed individually.',
+ film:'Prototype walkthrough · The 33 failed runs come from 8 bugs we planted, one per build. We planted the UART bug too. Dielore can still be wrong. Today’s results use a hosted model. A fully on-prem option is in development. Pilot environments are agreed individually.',
  details:'How to read this group', clue:'Sample evidence', close:'Close group details',groupTitle:'What to check next',groupText:'The suspected unit drives one of the first signals that differ. The bug could still be upstream. Check if the other runs split at the same place before you treat them as one bug.',
  single:'Only one run is in this group. Compare the first differing signal with a passing run before assigning a cause.',
  same:'Notice how the same test name appears in different groups. A name alone cannot tell you which logic failed.',
