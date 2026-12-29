@@ -120,3 +120,6 @@ body:has(.group-dialog[open]){overflow:hidden}
  .lab .section .clause p{font:500 var(--t4)/1.35 Inter,sans-serif}
  .invitation .action{gap:14px}
 }
+
+.film-help{font:var(--t2)/1.5 Inter,sans-serif;background:var(--ink);color:white;margin:0;padding:12px 16px}
+.film-help a{color:inherit;text-decoration:underline}

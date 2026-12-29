@@ -10,18 +10,28 @@ const r=release.replay
 /** The player stays mounted while closed, so the poster and the first seconds are already here when someone clicks. */
 export function Film({active}:{active:boolean}){
  const ref=useRef<HTMLVideoElement>(null)
+ const tries=useRef(0),timer=useRef(0),[broken,setBroken]=useState(false)
  const [src]=useState(()=>asset(Math.min(window.innerWidth,window.innerHeight)<=600?'dielore-v7-phone.mp4':'dielore-v7.mp4'))
  const [saver]=useState(()=>Boolean((navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData))
  useLayoutEffect(()=>{
   const v=ref.current!
   if(!active)return
+  // If the background load dropped, the player stays dead until it's asked to load again.
+  tries.current=0;setBroken(false)
+  if(v.error||v.networkState===HTMLMediaElement.NETWORK_NO_SOURCE)v.load()
   // Runs inside the click, which is what lets phones play with sound.
   v.play().catch(()=>{})
-  return ()=>{v.pause();v.currentTime=0}
+  return ()=>{clearTimeout(timer.current);v.pause();v.currentTime=0}
  },[active])
- return <><div className="film-disclosure">{review.film}</div><video ref={ref} aria-label={site.filmTitle} playsInline controls preload={saver?'none':'auto'} poster={asset('film-poster-v7.webp')} src={src}>
+ function retry(){
+  if(!active)return
+  if(tries.current++>=2){setBroken(true);return}
+  timer.current=window.setTimeout(()=>{const v=ref.current;if(v){v.load();v.play().catch(()=>{})}},700)
+ }
+ return <><div className="film-disclosure">{review.film}</div><video ref={ref} aria-label={site.filmTitle} playsInline controls preload={saver?'none':'auto'} poster={asset('film-poster-v7.webp')} src={src} onError={retry} onPlaying={()=>setBroken(false)}>
  <track kind="captions" src={asset('dielore-v7.vtt')} srcLang="en" label={site.captions}/>
- <a href={src}>{site.fallback}</a></video></>
+ <a href={src}>{site.fallback}</a></video>
+ {broken&&<p className="film-help" role="status">{site.stuck} <a href={src}>{site.fallback}</a></p>}</>
 }
 
 function Evidence({at}:{at:number}){

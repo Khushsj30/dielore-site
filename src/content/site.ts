@@ -18,7 +18,7 @@ export const site={
  'Metal paths carry signals between circuits. In simulation, a waveform shows when a signal changes.',
  'The substrate supports the die and connects it to the board through the package pins.'
  ],layers:['Silicon die','Metal routing','Substrate'],back:'Back to overview',
- brand:['Every failure leaves','knowledge.'],filmTitle:'Dielore in 47 seconds',captions:'English',fallback:'Open the video',github:'GitHub',linkedin:'LinkedIn',
+ brand:['Every failure leaves','knowledge.'],filmTitle:'Dielore in 47 seconds',captions:'English',fallback:'Open the video',stuck:'The film didn’t load here.',github:'GitHub',linkedin:'LinkedIn',
  issueUrl:'https://github.com/lowRISC/ibex/issues/2617',linkedinUrl:'https://www.linkedin.com/company/dielore/',
  chapters:'Explore the investigation',jump:'Next chapter',previous:'Previous chapter',skipStory:'Skip the animation',start:'Overview',next:'Next',turn:'Drag to turn',intro:{tag:'Start here',title:'This is a chip.',em:'Look inside.',copy:'Drag it sideways to turn it. Tap it to open the layers. Then press Next.'},
  synthetic:'Recorded run · bug planted by us',recorded:'Recorded UART run',example:'Recorded Ibex runs',ctaTitle:'Pilot with us.',see:'Explore the evidence',
