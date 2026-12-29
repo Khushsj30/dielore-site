@@ -11,7 +11,7 @@ const r=release.replay
 export function Film({active}:{active:boolean}){
  const ref=useRef<HTMLVideoElement>(null)
  const tries=useRef(0),timer=useRef(0),[broken,setBroken]=useState(false)
- const [src]=useState(()=>asset(Math.min(window.innerWidth,window.innerHeight)<=600?'dielore-v7-phone.mp4':'dielore-v7.mp4'))
+ const [src]=useState(()=>asset(Math.min(window.innerWidth,window.innerHeight)<=600?'dielore-film-7b-phone.mp4':'dielore-film-7b.mp4'))
  const [saver]=useState(()=>Boolean((navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData))
  useLayoutEffect(()=>{
   const v=ref.current!
@@ -31,7 +31,7 @@ export function Film({active}:{active:boolean}){
  return <><div className="film-disclosure">{review.film}</div><video ref={ref} aria-label={site.filmTitle} playsInline controls preload={saver?'none':'auto'} poster={asset('film-poster-v7.webp')} src={src} onError={retry} onPlaying={()=>setBroken(false)}>
  <track kind="captions" src={asset('dielore-v7.vtt')} srcLang="en" label={site.captions}/>
  <a href={src}>{site.fallback}</a></video>
- {broken&&<p className="film-help" role="status">{site.stuck} <a href={src}>{site.fallback}</a></p>}</>
+ <p className="film-help" role="status">{broken&&site.stuck+' '}<a href={src}>{site.fallback}</a></p></>
 }
 
 function Evidence({at}:{at:number}){
