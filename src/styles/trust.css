@@ -34,7 +34,7 @@
 .separate p{margin-top:8px}
 .separate .inline-link{flex:none}
 .planned{margin-top:clamp(56px,6vw,110px)}
-.bench .planned .pending{margin-top:18px}
+.bench .planned .pending{margin-top:18px;max-width:20em}
 
 .lab .section{align-items:start}
 .lab h2{font-size:var(--t6)}

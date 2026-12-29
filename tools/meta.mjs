@@ -13,7 +13,7 @@ for(const [page,path] of Object.entries({home:'',...routes})){
  const url=new URL(path?path+'/':'',base).href
  urls.push(clean(url))
  const title=clean(page==='home'?site.homeTitle:(page==='partner'?site.partners:site.nav.find(([id])=>id===page)[1])+' — Dielore')
- const description=clean(page==='home'?site.sub:release.seo[page])
+ const description=clean(page==='home'?site.meta:release.seo[page])
  const tags=[
  '<link rel="canonical" href="'+clean(url)+'">',
  '<meta property="og:site_name" content="Dielore">',
